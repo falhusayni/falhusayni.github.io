@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>النشاط الجماعي الأول – SPED 100</title>
+<style>
+:root {
+  --primary: #1a3a6b;
+  --primary-dark: #0f2347;
+  --c1: #1565C0; --c1l: #E3F2FD;
+  --c2: #2E7D32; --c2l: #E8F5E9;
+  --c3: #6A1B9A; --c3l: #F3E5F5;
+  --orange: #e67e22;
+  --text: #1a1a2e;
+  --muted: #666;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Segoe UI',Tahoma,Arial,sans-serif;background:linear-gradient(135deg,#0f2347 0%,#1a3a6b 50%,#2d5986 100%);min-height:100vh;color:var(--text);direction:rtl;}
+.screen{display:none;}
+.screen.active{display:flex;flex-direction:column;align-items:center;min-height:100vh;}
+
+/* TOP BAR */
+.top-bar{width:100%;max-width:780px;display:flex;justify-content:space-between;align-items:center;padding:1rem 0.5rem 0.5rem;color:rgba(255,255,255,0.8);font-size:0.85rem;}
+.team-badge{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);border-radius:50px;padding:0.3rem 1rem;color:#fff;font-size:0.85rem;}
+
+/* BUTTONS */
+.btn{padding:0.85rem 1.8rem;border-radius:50px;border:none;font-size:0.95rem;font-family:inherit;font-weight:700;cursor:pointer;transition:all 0.2s;display:inline-flex;align-items:center;gap:0.5rem;}
+.btn:hover:not(:disabled){transform:translateY(-2px);}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none!important;}
+.btn-orange{background:linear-gradient(135deg,#e67e22,#f39c12);color:#fff;box-shadow:0 4px 15px rgba(230,126,34,0.4);}
+.btn-blue{background:linear-gradient(135deg,#1565C0,#1976D2);color:#fff;box-shadow:0 4px 15px rgba(21,101,192,0.4);}
+.btn-green{background:linear-gradient(135deg,#2E7D32,#388E3C);color:#fff;box-shadow:0 4px 15px rgba(46,125,50,0.4);}
+.btn-purple{background:linear-gradient(135deg,#6A1B9A,#7B1FA2);color:#fff;box-shadow:0 4px 15px rgba(106,27,154,0.4);}
+.btn-dark{background:linear-gradient(135deg,#1a3a6b,#2d5986);color:#fff;box-shadow:0 4px 15px rgba(26,58,107,0.4);}
+
+/* ========== INTRO ========== */
+#screen-intro{padding:2rem 1rem;justify-content:center;text-align:center;}
+.intro-badge{background:rgba(255,255,255,0.15);color:#fff;padding:0.4rem 1.4rem;border-radius:50px;font-size:0.82rem;letter-spacing:1px;margin-bottom:1rem;display:inline-block;}
+.intro-title{color:#fff;font-size:2rem;font-weight:800;margin-bottom:0.4rem;text-shadow:0 2px 10px rgba(0,0,0,0.3);}
+.intro-subtitle{color:rgba(255,255,255,0.75);font-size:0.95rem;margin-bottom:1.8rem;}
+.personas-row{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;margin-bottom:1.8rem;}
+.persona-pill{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);border-radius:14px;padding:1rem 1.2rem;color:#fff;text-align:center;min-width:140px;backdrop-filter:blur(8px);}
+.persona-pill .icon{font-size:2rem;margin-bottom:0.4rem;}
+.persona-pill .name{font-size:0.9rem;font-weight:700;margin-bottom:0.2rem;}
+.persona-pill .cat{font-size:0.75rem;opacity:0.8;}
+
+.steps-box{background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.18);border-radius:16px;padding:1.5rem 1.8rem;max-width:660px;width:100%;margin-bottom:1.8rem;text-align:right;}
+.steps-box h3{color:#fff;font-size:1rem;margin-bottom:1.2rem;text-align:center;}
+.step-row{display:grid;grid-template-columns:28px 1fr auto;align-items:start;gap:0.75rem;margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid rgba(255,255,255,0.08);}
+.step-row:last-child{margin-bottom:0;padding-bottom:0;border-bottom:none;}
+.step-num{background:var(--orange);color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:0.85rem;flex-shrink:0;margin-top:2px;}
+.step-content{color:rgba(255,255,255,0.88);font-size:0.9rem;line-height:1.6;}
+.step-content strong{color:#fff;display:block;margin-bottom:0.15rem;}
+.step-content span{font-size:0.82rem;color:rgba(255,255,255,0.65);}
+.step-time{background:rgba(255,165,0,0.25);border:1px solid rgba(255,165,0,0.4);border-radius:50px;padding:0.2rem 0.75rem;font-size:0.78rem;font-weight:700;color:#ffd080;white-space:nowrap;text-align:center;min-width:70px;}
+.total-time-row{display:flex;justify-content:space-between;align-items:center;background:rgba(255,165,0,0.15);border:1px solid rgba(255,165,0,0.35);border-radius:10px;padding:0.6rem 1rem;margin-top:1rem;}
+.total-time-row span{color:rgba(255,255,255,0.8);font-size:0.85rem;}
+.total-time-row strong{color:#ffd080;font-size:1rem;}
+
+.team-box{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.25);border-radius:14px;padding:1.3rem 1.8rem;max-width:460px;width:100%;margin-bottom:1.5rem;}
+.team-box label{display:block;color:#fff;font-size:0.95rem;font-weight:600;margin-bottom:0.5rem;}
+.team-box select{width:100%;padding:0.7rem 1rem;border-radius:10px;border:none;font-size:0.95rem;font-family:inherit;direction:rtl;background:#fff;color:var(--text);cursor:pointer;}
+
+/* ========== STORY ========== */
+#screen-story{padding:1.5rem 1rem;align-items:center;}
+.story-wrapper{max-width:780px;width:100%;}
+.story-intro{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:16px;padding:1.2rem 1.5rem;color:rgba(255,255,255,0.9);margin-bottom:1.2rem;text-align:center;font-size:0.9rem;line-height:1.6;}
+.story-intro strong{color:#fff;}
+.persona-cards{display:flex;flex-direction:column;gap:1.2rem;margin-bottom:1.5rem;}
+.pcard{background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,0.2);}
+.pcard-header{padding:1.2rem 1.5rem;display:flex;align-items:center;gap:1rem;color:#fff;}
+.pcard-header .avatar{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;}
+.pcard-header .info h3{font-size:1.05rem;font-weight:800;}
+.pcard-header .info p{font-size:0.8rem;opacity:0.85;margin-top:0.1rem;}
+.pcard-header .cat-tag{margin-right:auto;background:rgba(255,255,255,0.25);border-radius:50px;padding:0.25rem 0.9rem;font-size:0.78rem;font-weight:700;white-space:nowrap;}
+.pcard-body{padding:1.2rem 1.5rem;font-size:0.93rem;line-height:1.85;color:#333;}
+.pcard-body .hl{font-weight:600;padding:0.05rem 0.3rem;border-radius:4px;}
+.hl-blue{background:rgba(21,101,192,0.12);color:#1565C0;}
+.hl-green{background:rgba(46,125,50,0.12);color:#2E7D32;}
+.hl-purple{background:rgba(106,27,154,0.12);color:#6A1B9A;}
+
+.pcard:nth-child(1) .pcard-header{background:linear-gradient(135deg,var(--c1),#1976D2);}
+.pcard:nth-child(2) .pcard-header{background:linear-gradient(135deg,var(--c2),#388E3C);}
+.pcard:nth-child(3) .pcard-header{background:linear-gradient(135deg,var(--c3),#7B1FA2);}
+
+.discuss-banner{background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.2);border-radius:14px;padding:1rem 1.5rem;color:rgba(255,255,255,0.9);margin-bottom:1.2rem;font-size:0.9rem;line-height:1.6;}
+.discuss-banner strong{color:#fff;}
+
+/* ========== QUIZ ========== */
+#screen-quiz{padding:1.5rem 1rem;align-items:center;}
+.quiz-wrapper{max-width:720px;width:100%;}
+.progress-row{display:flex;justify-content:space-between;color:rgba(255,255,255,0.75);font-size:0.85rem;margin-bottom:0.5rem;}
+.progress-bar{background:rgba(255,255,255,0.2);border-radius:50px;height:8px;width:100%;margin-bottom:1.3rem;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#f39c12,#e67e22);border-radius:50px;transition:width 0.5s;}
+.qcard{background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 15px 50px rgba(0,0,0,0.3);margin-bottom:1rem;}
+.qcard-top{padding:1.5rem 1.8rem 1rem;border-bottom:1px solid #f0f0f0;}
+.q-persona-tag{display:inline-flex;align-items:center;gap:0.4rem;padding:0.25rem 0.9rem;border-radius:50px;font-size:0.75rem;font-weight:700;margin-bottom:0.8rem;}
+.q-persona-tag.p1{background:var(--c1l);color:var(--c1);}
+.q-persona-tag.p2{background:var(--c2l);color:var(--c2);}
+.q-persona-tag.p3{background:var(--c3l);color:var(--c3);}
+.q-text{font-size:1rem;font-weight:700;color:var(--text);line-height:1.6;}
+.qcard-body{padding:1.3rem 1.8rem;}
+.opts{list-style:none;display:flex;flex-direction:column;gap:0.65rem;}
+.opt-btn{width:100%;text-align:right;padding:0.85rem 1.1rem;border-radius:12px;border:2px solid #e0e0e0;background:#fafafa;font-size:0.93rem;font-family:inherit;cursor:pointer;transition:all 0.2s;color:var(--text);display:flex;align-items:center;gap:0.7rem;}
+.opt-btn:hover:not(:disabled){border-color:var(--primary);background:#f0f4ff;transform:translateX(-3px);}
+.opt-btn .letter{width:28px;height:28px;border-radius:50%;background:#e0e0e0;color:#555;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.82rem;flex-shrink:0;transition:all 0.2s;}
+.opt-btn.correct{border-color:#27ae60;background:#d4edda;color:#155724;}
+.opt-btn.correct .letter{background:#27ae60;color:#fff;}
+.opt-btn.wrong{border-color:#e74c3c;background:#fce4e4;color:#721c24;}
+.opt-btn.wrong .letter{background:#e74c3c;color:#fff;}
+.opt-btn:disabled{cursor:not-allowed;}
+.feedback{display:none;margin-top:1rem;padding:1rem 1.2rem;border-radius:12px;font-size:0.9rem;line-height:1.6;}
+.feedback.ok{background:#d4edda;border-right:4px solid #27ae60;color:#155724;}
+.feedback.no{background:#fce4e4;border-right:4px solid #e74c3c;color:#721c24;}
+.feedback .fb-title{font-weight:700;margin-bottom:0.3rem;}
+
+/* ========== SORT ACTIVITY ========== */
+#screen-activity{padding:1.5rem 1rem;align-items:center;}
+.act-container{background:#fff;border-radius:22px;max-width:780px;width:100%;overflow:hidden;box-shadow:0 15px 50px rgba(0,0,0,0.3);}
+.act-header{background:linear-gradient(135deg,#4A148C,#6A1B9A);padding:1.5rem 2rem;color:#fff;}
+.act-header .lbl{font-size:0.78rem;letter-spacing:2px;opacity:0.85;margin-bottom:0.3rem;}
+.act-header h2{font-size:1.3rem;font-weight:800;}
+.act-body{padding:1.5rem 2rem;}
+.sort-hint{background:#f8f0ff;border-radius:12px;padding:0.9rem 1.2rem;color:#4A148C;font-size:0.88rem;line-height:1.6;margin-bottom:1.3rem;}
+.pool-label{font-size:0.85rem;font-weight:700;color:#555;margin-bottom:0.5rem;}
+.chips-pool{display:flex;flex-wrap:wrap;gap:0.55rem;background:#f9f9f9;border-radius:12px;padding:0.9rem;min-height:56px;border:2px dashed #ccc;margin-bottom:1.3rem;}
+.chip{padding:0.45rem 0.9rem;border-radius:50px;font-size:0.82rem;font-weight:600;cursor:grab;user-select:none;transition:transform 0.15s,box-shadow 0.15s;background:#fff;border:2px solid #bbb;color:#333;}
+.chip:hover{transform:scale(1.05);box-shadow:0 3px 10px rgba(0,0,0,0.12);}
+.chip.dragging{opacity:0.45;transform:scale(1.08);}
+.chip.ok-p1{background:var(--c1l);border-color:var(--c1);color:var(--c1);}
+.chip.ok-p2{background:var(--c2l);border-color:var(--c2);color:var(--c2);}
+.chip.ok-p3{background:var(--c3l);border-color:var(--c3);color:var(--c3);}
+.chip.err{background:#fce4e4;border-color:#e74c3c;color:#721c24;}
+.sort-cols{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.9rem;margin-bottom:1.2rem;}
+.scol{border-radius:14px;overflow:hidden;border:2px solid #e0e0e0;min-height:200px;transition:border-color 0.2s;}
+.scol.over{border-color:#8e44ad;background:#f8f0ff;}
+.scol-head{padding:0.7rem 0.8rem;font-weight:700;font-size:0.85rem;text-align:center;color:#fff;}
+.scol:nth-child(1) .scol-head{background:var(--c1);}
+.scol:nth-child(2) .scol-head{background:var(--c2);}
+.scol:nth-child(3) .scol-head{background:var(--c3);}
+.scol-body{padding:0.6rem;min-height:150px;display:flex;flex-direction:column;gap:0.45rem;}
+
+/* ========== RESULT ========== */
+#screen-result{padding:2rem 1rem;align-items:center;justify-content:center;text-align:center;}
+.result-card{background:#fff;border-radius:22px;padding:2.5rem 2rem;max-width:480px;width:100%;box-shadow:0 15px 50px rgba(0,0,0,0.3);}
+.res-emoji{font-size:3.5rem;margin-bottom:0.8rem;}
+.res-score{font-size:3.2rem;font-weight:900;color:var(--primary);margin-bottom:0.3rem;}
+.res-lbl{color:var(--muted);font-size:0.95rem;margin-bottom:1rem;}
+.res-stars{font-size:1.8rem;margin-bottom:1.2rem;}
+.res-msg{background:#f0f4ff;border-radius:12px;padding:1rem 1.2rem;color:var(--primary);font-size:0.9rem;line-height:1.6;margin-bottom:1.5rem;}
+
+/* ========== SUBMIT ========== */
+#screen-submit{padding:2rem 1rem;align-items:center;justify-content:center;}
+.sub-card{background:#fff;border-radius:22px;padding:2.2rem 2rem;max-width:480px;width:100%;box-shadow:0 15px 50px rgba(0,0,0,0.3);}
+.sub-card h2{color:var(--primary);font-size:1.3rem;margin-bottom:0.3rem;text-align:center;}
+.sub-card .sub-desc{color:var(--muted);font-size:0.88rem;text-align:center;margin-bottom:1.5rem;line-height:1.6;}
+.sub-summary{background:#f0f4ff;border-radius:12px;padding:0.9rem 1.2rem;margin-bottom:1.4rem;display:flex;justify-content:space-between;}
+.sub-summary .sl{color:var(--muted);font-size:0.82rem;}
+.sub-summary .sv{font-weight:700;color:var(--primary);font-size:1rem;}
+.fg{margin-bottom:1.1rem;}
+.fg label{display:block;font-size:0.88rem;font-weight:600;color:var(--text);margin-bottom:0.35rem;}
+.fg input{width:100%;padding:0.75rem 1rem;border-radius:10px;border:2px solid #e0e0e0;font-size:0.95rem;font-family:inherit;direction:rtl;transition:border-color 0.2s;color:var(--text);}
+.fg input:focus{outline:none;border-color:var(--primary);}
+
+/* ========== DONE ========== */
+#screen-done{padding:2rem 1rem;align-items:center;justify-content:center;text-align:center;}
+.done-card{background:#fff;border-radius:22px;padding:2.5rem 2rem;max-width:460px;width:100%;box-shadow:0 15px 50px rgba(0,0,0,0.3);}
+.done-icon{font-size:3.5rem;margin-bottom:0.8rem;}
+.done-card h2{color:var(--primary);font-size:1.4rem;margin-bottom:0.8rem;}
+.done-card p{color:var(--muted);font-size:0.92rem;line-height:1.75;}
+</style>
+</head>
+<body>
+
+<!-- =========== INTRO =========== -->
+<div id="screen-intro" class="screen active">
+  <div class="intro-badge">🎓 SPED 100 — النشاط الجماعي الأول</div>
+  <h1 class="intro-title">نماذج من الحياة الجامعية</h1>
+  <p class="intro-subtitle">ثلاث حالات حقيقية — ثلاث فئات من التربية الخاصة</p>
+
+  <div class="personas-row">
+    <div class="persona-pill">
+      <div class="icon">👨‍🎓</div>
+      <div class="name">سلطان</div>
+      <div class="cat">📚 صعوبات التعلم</div>
+    </div>
+    <div class="persona-pill">
+      <div class="icon">👨‍🔧</div>
+      <div class="name">فهد</div>
+      <div class="cat">🧠 الإعاقة الفكرية</div>
+    </div>
+    <div class="persona-pill">
+      <div class="icon">👨‍💻</div>
+      <div class="name">ماجد</div>
+      <div class="cat">🧩 اضطراب طيف التوحد</div>
+    </div>
+  </div>
+
+  <div class="steps-box">
+    <h3>📋 خطوات النشاط</h3>
+    <div class="step-row">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <strong>قراءة الحالات الثلاث</strong>
+        <span>يقرأ رئيس الفريق كل حالة بصوت عالٍ أمام الفريق كاملاً</span>
+      </div>
+      <div class="step-time">5 دقائق</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <strong>النقاش الأولي</strong>
+        <span>يناقش الفريق: ما الفئة التي تنتمي إليها كل حالة؟ وما المؤشرات الدالة عليها؟</span>
+      </div>
+      <div class="step-time">5 دقائق</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <strong>الأسئلة التحليلية — 6 أسئلة</strong>
+        <span>يقرأ الرئيس كل سؤال، يناقش الفريق الإجابة، ثم يختار الرئيس الإجابة النهائية</span>
+      </div>
+      <div class="step-time">12 دقيقة</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <strong>نشاط التصنيف</strong>
+        <span>يصنّف الفريق 9 مؤشرات في فئتها الصحيحة بالسحب والإفلات</span>
+      </div>
+      <div class="step-time">6 دقائق</div>
+    </div>
+    <div class="step-row">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <strong>تسجيل استجابة الفريق</strong>
+        <span>يُدخل الرئيس بياناته ورقم مجموعته ويرفع النتيجة</span>
+      </div>
+      <div class="step-time">2 دقيقة</div>
+    </div>
+    <div class="total-time-row">
+      <span>⏱ إجمالي وقت النشاط</span>
+      <strong>30 دقيقة</strong>
+    </div>
+  </div>
+
+  <div class="team-box">
+    <label>اختر رقم مجموعتك:</label>
+    <select id="teamSelect">
+      <option value="">— اختر —</option>
+      <option value="المجموعة 1 – رئيس: طارق الغامدي">المجموعة 1 – رئيس: طارق الغامدي</option>
+      <option value="المجموعة 2 – رئيس: خالد الزهراني">المجموعة 2 – رئيس: خالد الزهراني</option>
+      <option value="المجموعة 3 – رئيس: محمد بارشيد">المجموعة 3 – رئيس: محمد بارشيد</option>
+      <option value="المجموعة 4 – رئيس: مهند الغامدي">المجموعة 4 – رئيس: مهند الغامدي</option>
+    </select>
+  </div>
+  <button class="btn btn-orange" onclick="startActivity()">ابدأ النشاط ◀</button>
+</div>
+
+<!-- =========== STORY =========== -->
+<div id="screen-story" class="screen">
+  <div class="top-bar">
+    <span class="team-badge" id="tb1">المجموعة</span>
+    <span>📖 قراءة الحالات — المدة: 5 دقائق</span>
+  </div>
+  <div class="story-wrapper">
+    <div class="story-intro">
+      <strong>تعليمات:</strong> يقرأ رئيس الفريق الحالات الثلاث بصوت عالٍ. بعد كل حالة توقف لحظة ليناقش الفريق: <em>ما المؤشرات التي لاحظتموها؟</em>
+    </div>
+
+    <div class="persona-cards">
+      <!-- SULTAN -->
+      <div class="pcard">
+        <div class="pcard-header">
+          <div class="avatar">👨‍🎓</div>
+          <div class="info">
+            <h3>سلطان أحمد</h3>
+            <p>طالب السنة الثانية — كلية العلوم — قسم الجيولوجيا</p>
+          </div>
+          <div class="cat-tag">📚 الحالة الأولى</div>
+        </div>
+        <div class="pcard-body">
+          يتميز سلطان بحماسه الواضح في النقاشات العلمية ويُبدع في تقديم الأفكار شفهياً، غير أن أداءه الكتابي يُخيّب التوقعات؛ إذ <span class="hl hl-blue">يقرأ ببطء شديد ويكثر في كتاباته من القلب الحرفي وأخطاء التهجئة</span>. لاحظ محاضره أنه يفهم المادة تماماً حين تُشرح له شفهياً، لكنه يعجز عن التعبير عنها كتابةً في الاختبارات. <span class="hl hl-blue">درجة ذكائه ضمن المعدل الطبيعي</span>، مما يجعل الفجوة بين فهمه وأدائه الكتابي لافتةً للانتباه.
+        </div>
+      </div>
+
+      <!-- FAHAD -->
+      <div class="pcard">
+        <div class="pcard-header">
+          <div class="avatar">👨‍🔧</div>
+          <div class="info">
+            <h3>فهد محمد</h3>
+            <p>طالب دبلوم — الكلية التطبيقية — تخصص صيانة الحاسب</p>
+          </div>
+          <div class="cat-tag">🧠 الحالة الثانية</div>
+        </div>
+        <div class="pcard-body">
+          التحق فهد ببرنامج دبلوم الكلية التطبيقية بعد أن أُوصي بالتوجه نحو التعليم التطبيقي والمهني. يتفوق فهد في الجانب العملي لتخصصه ويحب العمل بيديه، <span class="hl hl-green">إلا أن المواد النظرية كالرياضيات والإنجليزية تُشكّل تحدياً كبيراً له</span>. سجّل في تقييم أكاديمي سابق <span class="hl hl-green">درجة ذكاء 64</span>، كما تبيّن أن لديه قصوراً في بعض مهارات السلوك التكيفي كإدارة الوقت والتخطيط المستقل. يحتاج فهد إلى دعم ودعم إضافي من المرشد الأكاديمي لإتمام متطلبات الدبلوم.
+        </div>
+      </div>
+
+      <!-- MAJID -->
+      <div class="pcard">
+        <div class="pcard-header">
+          <div class="avatar">👨‍💻</div>
+          <div class="info">
+            <h3>ماجد عبدالله</h3>
+            <p>طالب السنة الثالثة — كلية العلوم — قسم الرياضيات</p>
+          </div>
+          <div class="cat-tag">🧩 الحالة الثالثة</div>
+        </div>
+        <div class="pcard-body">
+          يُعدّ ماجد من أفضل الطلاب في مقررات الرياضيات والبرمجة، ويحظى باحترام أساتذته في هذين المجالين. بيد أن <span class="hl hl-purple">تفاعله الاجتماعي مع زملائه شبه معدوم</span>؛ إذ يفضّل الجلوس منفرداً دائماً ويصعب عليه بدء الحديث أو الانخراط في أنشطة المجموعة. <span class="hl hl-purple">تتمحور كل نقاشاته حول نظرية الأعداد</span> التي يعدّها شغفه الوحيد، ولا يرتاح لتغيير الجداول أو المواقف المفاجئة. لاحظت إحدى العضوات أنه <span class="hl hl-purple">يُكرّر إيماءة بيده عند التركيز الشديد</span>.
+        </div>
+      </div>
+    </div>
+
+    <div class="discuss-banner">
+      💬 <strong>نقاش الفريق قبل الأسئلة:</strong> ما الفئة التي ينتمي إليها كل طالب؟ وما أبرز المؤشرات التي استندتم إليها؟
+    </div>
+    <div style="text-align:center;">
+      <button class="btn btn-blue" onclick="goToQuiz()">انتقل إلى الأسئلة ◀</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========== QUIZ =========== -->
+<div id="screen-quiz" class="screen">
+  <div class="top-bar">
+    <span class="team-badge" id="tb2">المجموعة</span>
+    <span id="qCtr">السؤال 1 من 6</span>
+  </div>
+  <div class="quiz-wrapper">
+    <div class="progress-row">
+      <span>الأسئلة التحليلية</span>
+      <span id="qScoreDisplay">الدرجة: 0</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="pFill" style="width:0%"></div></div>
+    <div class="qcard">
+      <div class="qcard-top">
+        <div id="qTag" class="q-persona-tag p1">👨‍🎓 سلطان — صعوبات التعلم</div>
+        <div id="qText" class="q-text"></div>
+      </div>
+      <div class="qcard-body">
+        <ul class="opts" id="optsList"></ul>
+        <div class="feedback" id="fbBox">
+          <div class="fb-title" id="fbTitle"></div>
+          <div id="fbText"></div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1rem;">
+      <button class="btn btn-dark" id="nextBtn" onclick="nextQ()" style="display:none;">التالي ◀</button>
+    </div>
+  </div>
+</div>
+
+<!-- =========== ACTIVITY =========== -->
+<div id="screen-activity" class="screen">
+  <div class="top-bar">
+    <span class="team-badge" id="tb3">المجموعة</span>
+    <span>🎯 نشاط التصنيف — المدة: 5 دقائق</span>
+  </div>
+  <div class="act-container">
+    <div class="act-header">
+      <div class="lbl">🧩 نشاط جماعي تفاعلي</div>
+      <h2>صنّف كل مؤشر في فئته الصحيحة</h2>
+    </div>
+    <div class="act-body">
+      <div class="sort-hint">
+        ناقش فريقك كل مؤشر، ثم اسحبه وضعه تحت الشخصية المناسبة. بعض المؤشرات قد تبدو متشابهة — الدقة في التمييز هي جوهر النشاط.
+      </div>
+      <div class="pool-label">المؤشرات (اسحب كلاً منها إلى العمود الصحيح):</div>
+      <div class="chips-pool" id="chipsPool">
+        <div class="chip" draggable="true" data-ans="p1" id="ch1">صعوبة في تهجئة الكلمات</div>
+        <div class="chip" draggable="true" data-ans="p3" id="ch2">الاهتمام الشديد بموضوع واحد</div>
+        <div class="chip" draggable="true" data-ans="p2" id="ch3">قصور في مهارات السلوك التكيفي</div>
+        <div class="chip" draggable="true" data-ans="p3" id="ch4">صعوبة في بدء التفاعل الاجتماعي</div>
+        <div class="chip" draggable="true" data-ans="p1" id="ch5">فجوة بين الفهم الشفهي والأداء الكتابي</div>
+        <div class="chip" draggable="true" data-ans="p2" id="ch6">درجة ذكاء 64 مع قصور في التكيف</div>
+        <div class="chip" draggable="true" data-ans="p3" id="ch7">تكرار حركة معينة عند التركيز</div>
+        <div class="chip" draggable="true" data-ans="p2" id="ch8">يتفوق في العمل اليدوي التطبيقي</div>
+        <div class="chip" draggable="true" data-ans="p1" id="ch9">ذكاء طبيعي رغم ضعف القراءة</div>
+      </div>
+      <div class="sort-cols">
+        <div class="scol" id="col-p1" ondrop="dropChip(event,'p1')" ondragover="allowDrop(event)">
+          <div class="scol-head">👨‍🎓 سلطان<br><small>صعوبات التعلم</small></div>
+          <div class="scol-body" id="body-p1"></div>
+        </div>
+        <div class="scol" id="col-p2" ondrop="dropChip(event,'p2')" ondragover="allowDrop(event)">
+          <div class="scol-head">👨‍🔧 فهد<br><small>الإعاقة الفكرية</small></div>
+          <div class="scol-body" id="body-p2"></div>
+        </div>
+        <div class="scol" id="col-p3" ondrop="dropChip(event,'p3')" ondragover="allowDrop(event)">
+          <div class="scol-head">👨‍💻 ماجد<br><small>اضطراب التوحد</small></div>
+          <div class="scol-body" id="body-p3"></div>
+        </div>
+      </div>
+      <div style="text-align:center;">
+        <button class="btn btn-purple" id="checkBtn" onclick="checkSort()">تحقق من التصنيف ✓</button>
+      </div>
+      <div id="sortFb" style="display:none;margin-top:1rem;padding:1rem 1.2rem;border-radius:12px;text-align:center;font-size:0.95rem;"></div>
+      <div style="text-align:center;margin-top:1rem;">
+        <button class="btn btn-green" id="toResBtn" onclick="goToResult()" style="display:none;">عرض نتيجة الفريق ◀</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========== RESULT =========== -->
+<div id="screen-result" class="screen">
+  <div class="result-card">
+    <div class="res-emoji" id="resEmoji">🏆</div>
+    <div class="res-score" id="resScore">0/6</div>
+    <div class="res-lbl">نتيجة أسئلة الفريق</div>
+    <div class="res-stars" id="resStars">⭐⭐⭐</div>
+    <div class="res-msg" id="resMsg"></div>
+    <button class="btn btn-dark" onclick="goToSubmit()" style="width:100%;justify-content:center;">تسجيل استجابة الفريق ◀</button>
+  </div>
+</div>
+
+<!-- =========== SUBMIT =========== -->
+<div id="screen-submit" class="screen">
+  <div class="sub-card">
+    <h2>📤 تسجيل استجابة الفريق</h2>
+    <p class="sub-desc">يُكمل رئيس الفريق هذه البيانات ويضغط إرسال — تُسجَّل النتيجة باسم الفريق كاملاً</p>
+    <div class="sub-summary">
+      <div><div class="sl">نتيجة الفريق</div><div class="sv" id="sumScore">—</div></div>
+      <div><div class="sl">المجموعة</div><div class="sv" id="sumTeam">—</div></div>
+    </div>
+    <div class="fg">
+      <label>اسم رئيس الفريق</label>
+      <input type="text" id="lName" placeholder="أدخل اسمك الكامل">
+    </div>
+    <div class="fg">
+      <label>الرقم الجامعي</label>
+      <input type="text" id="lId" placeholder="أدخل رقمك الجامعي">
+    </div>
+    <button class="btn btn-green" onclick="submitResult()" style="width:100%;justify-content:center;margin-top:0.5rem;">إرسال النتيجة 📨</button>
+  </div>
+</div>
+
+<!-- =========== DONE =========== -->
+<div id="screen-done" class="screen">
+  <div class="done-card">
+    <div class="done-icon">✅</div>
+    <h2>تم الإرسال بنجاح!</h2>
+    <p>تم تسجيل استجابة فريقكم بنجاح.<br>شكراً لمشاركتكم الفعّالة في هذا النشاط.<br><br>
+    <strong>د. فيصل الحسيني</strong><br>مقرر حقوق ومسؤوليات الأشخاص ذوي الإعاقة — SPED 100</p>
+  </div>
+</div>
+
+<script>
+const FORM = 'https://docs.google.com/forms/d/e/1FAIpQLSc9521N4_q_M1Gdp_U3XX6-zkpdDHQ7CdSQ4CtJp3__1eP9mg/viewform?usp=pp_url';
+const simName = 'النشاط الجماعي الأول – صعوبات التعلم والإعاقة الفكرية والتوحد';
+
+let team='', curQ=0, score=0, answered=false;
+
+const Qs=[
+  {tag:'p1',tagClass:'p1',tagTxt:'👨‍🎓 سلطان — صعوبات التعلم',
+   text:'سلطان يفهم المادة شفهياً لكن أداءه الكتابي ضعيف رغم ذكائه الطبيعي. ما أدق تصنيف لحالته؟',
+   opts:['إعاقة فكرية بسيطة','عسر القراءة (Dyslexia)','اضطراب طيف التوحد','تأخر نمائي عام'],
+   ans:1, fb:'عسر القراءة هو صعوبة تعلم نوعية تظهر في القراءة والكتابة رغم وجود ذكاء طبيعي أو فوق المتوسط — وهو بالضبط ما يصف سلطان. لا يرتبط بالذكاء العام ويختلف كلياً عن الإعاقة الفكرية.'},
+
+  {tag:'p2',tagClass:'p2',tagTxt:'👨‍🔧 فهد — الإعاقة الفكرية',
+   text:'سجّل فهد درجة ذكاء 64 مع قصور في السلوك التكيفي. في أي فئة من فئات الإعاقة الفكرية يقع؟',
+   opts:['الإعاقة الفكرية الشديدة جداً (IQ أقل من 20)','الإعاقة الفكرية الشديدة (IQ 20-35)','الإعاقة الفكرية المتوسطة (IQ 35-50)','الإعاقة الفكرية البسيطة (IQ 50-70)'],
+   ans:3, fb:'درجة 64 تقع ضمن نطاق الإعاقة الفكرية البسيطة (50-70)، وهي الفئة القابلة للتعليم. أصحابها يستطيعون الاستفادة من البرامج التعليمية كالدبلوم التطبيقي الذي التحق به فهد.'},
+
+  {tag:'p3',tagClass:'p3',tagTxt:'👨‍💻 ماجد — اضطراب طيف التوحد',
+   text:'يُبدي ماجد عزلةً اجتماعية، واهتماماً محصوراً، وحركات متكررة. أي المصطلحات يصف هذه الأعراض مجتمعةً وفق DSM-5؟',
+   opts:['صعوبات التعلم النمائية','اضطراب نقص الانتباه ADHD','ثالوث التوحد: تواصل + اجتماعي + سلوك نمطي','الإعاقة الفكرية المتوسطة'],
+   ans:2, fb:'ثالوث التوحد الكلاسيكي يضم: (1) ضعف التواصل الاجتماعي، (2) صعوبة التفاعل مع الآخرين، (3) السلوكيات النمطية والمتكررة. تجمّع الأعراض الثلاثة في ماجد يجعل اضطراب طيف التوحد التشخيص الأدق.'},
+
+  {tag:'p1',tagClass:'p1',tagTxt:'👨‍🎓 سلطان — صعوبات التعلم',
+   text:'يريد محاضر سلطان مساعدته دون إلغاء متطلبات المقرر. ما التعديل الأكثر ملاءمةً وفق مبدأ التكيف المعقول؟',
+   opts:['تخفيض محتوى المقرر له','السماح له بالاختبارات الشفهية بديلاً عن التحريرية','إعفاؤه من المواد النظرية','تحويله لبرنامج تعليم خاص منفصل'],
+   ans:1, fb:'مبدأ التكيف المعقول (Reasonable Accommodation) يعني تعديل طريقة التقييم لا مستوى المحتوى. الاختبار الشفهي يُتيح لسلطان إثبات معرفته الحقيقية دون أن تعيقه صعوبة الكتابة.'},
+
+  {tag:'p2',tagClass:'p2',tagTxt:'👨‍🔧 فهد — الإعاقة الفكرية',
+   text:'لماذا لا يكفي تقرير درجة الذكاء وحدها لتشخيص الإعاقة الفكرية لدى فهد؟',
+   opts:['لأن اختبارات الذكاء غير موثوقة','لأن التشخيص يستلزم قصوراً في الذكاء والسلوك التكيفي معاً، وأن يظهر قبل سن 18','لأن درجة 64 طبيعية تماماً','لأن الإعاقة الفكرية تُشخَّص فقط بالتصوير الدماغي'],
+   ans:1, fb:'وفق تعريف AAIDD الحديث، تشترط الإعاقة الفكرية ثلاثة معايير: (1) قصور في الذكاء + (2) قصور في السلوك التكيفي + (3) ظهور المؤشرات قبل سن 18. فهد استوفى المعايير الثلاثة.'},
+
+  {tag:'p3',tagClass:'p3',tagTxt:'👨‍💻 ماجد — اضطراب طيف التوحد',
+   text:'بوصفك طالباً في مقرر حقوق ذوي الإعاقة، ما الحق الأكاديمي الذي يكفله النظام لزميل كماجد في الجامعة؟',
+   opts:['الحق في الإعفاء من متطلبات الجامعة','الحق في الحصول على تسهيلات بيئية وتعديلات في أساليب التقييم','الحق في الحصول على درجات إضافية تلقائياً','الحق في تأجيل جميع الاختبارات بلا حد'],
+   ans:1, fb:'مبدأ حق التعليم للجميع والتسهيلات المعقولة مكفول بموجب نظام رعاية ذوي الإعاقة. يحق لماجد الحصول على تعديلات في البيئة الأكاديمية وأساليب التقييم دون المساس بمستوى المحتوى الدراسي.'},
+];
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');window.scrollTo(0,0);}
+
+function startActivity(){
+  team=document.getElementById('teamSelect').value;
+  if(!team){alert('يرجى اختيار رقم مجموعتك أولاً');return;}
+  document.querySelectorAll('.team-badge').forEach(b=>b.textContent=team.split('–')[0].trim());
+  show('screen-story');
+}
+
+function goToQuiz(){curQ=0;score=0;loadQ();show('screen-quiz');}
+
+function loadQ(){
+  const q=Qs[curQ];
+  document.getElementById('qCtr').textContent=`السؤال ${curQ+1} من ${Qs.length}`;
+  document.getElementById('qScoreDisplay').textContent=`الدرجة: ${score}`;
+  document.getElementById('pFill').style.width=`${(curQ/Qs.length)*100}%`;
+  const tag=document.getElementById('qTag');
+  tag.textContent=q.tagTxt; tag.className=`q-persona-tag ${q.tagClass}`;
+  document.getElementById('qText').textContent=q.text;
+  document.getElementById('fbBox').style.display='none';
+  document.getElementById('nextBtn').style.display='none';
+  answered=false;
+  const letters=['أ','ب','ج','د'];
+  const list=document.getElementById('optsList');
+  list.innerHTML='';
+  q.opts.forEach((opt,i)=>{
+    const li=document.createElement('li');
+    li.innerHTML=`<button class="opt-btn" onclick="pick(${i})"><span class="letter">${letters[i]}</span>${opt}</button>`;
+    list.appendChild(li);
+  });
+}
+
+function pick(idx){
+  if(answered)return;
+  answered=true;
+  const q=Qs[curQ];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  const ok=idx===q.ans;
+  if(ok)score++;
+  btns[idx].classList.add(ok?'correct':'wrong');
+  if(!ok)btns[q.ans].classList.add('correct');
+  const fb=document.getElementById('fbBox');
+  fb.className=`feedback ${ok?'ok':'no'}`;
+  fb.style.display='block';
+  document.getElementById('fbTitle').textContent=ok?'✅ إجابة صحيحة!':'❌ ليست الإجابة الأدق';
+  document.getElementById('fbText').textContent=q.fb;
+  const nb=document.getElementById('nextBtn');
+  nb.style.display='inline-flex';
+  nb.textContent=curQ<Qs.length-1?'السؤال التالي ◀':'انتقل إلى نشاط التصنيف ◀';
+}
+
+function nextQ(){
+  curQ++;
+  if(curQ<Qs.length){loadQ();}
+  else{show('screen-activity');setupDrag();}
+}
+
+function setupDrag(){
+  document.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',chip.id);chip.classList.add('dragging');});
+    chip.addEventListener('dragend',()=>chip.classList.remove('dragging'));
+  });
+}
+function allowDrop(e){
+  e.preventDefault();
+  e.currentTarget.closest('.scol').classList.add('over');
+}
+function dropChip(e,col){
+  e.preventDefault();
+  document.querySelectorAll('.scol').forEach(c=>c.classList.remove('over'));
+  const id=e.dataTransfer.getData('text/plain');
+  const chip=document.getElementById(id);
+  if(chip)document.getElementById('body-'+col).appendChild(chip);
+}
+
+function checkSort(){
+  const chips=document.querySelectorAll('.chip');
+  let ok=0;
+  chips.forEach(chip=>{
+    chip.classList.remove('ok-p1','ok-p2','ok-p3','err');
+    const parent=chip.parentElement.id;
+    if(parent==='body-'+chip.dataset.ans){chip.classList.add('ok-'+chip.dataset.ans);ok++;}
+    else{chip.classList.add('err');}
+  });
+  const fb=document.getElementById('sortFb');
+  fb.style.display='block';
+  if(ok===chips.length){
+    fb.style.cssText='display:block;background:#d4edda;border-radius:12px;padding:1rem;text-align:center;color:#155724;';
+    fb.innerHTML='<strong>✅ ممتاز! جميع المؤشرات في مكانها الصحيح.</strong>';
+  } else {
+    fb.style.cssText='display:block;background:#fce4e4;border-radius:12px;padding:1rem;text-align:center;color:#721c24;';
+    fb.innerHTML=`<strong>⚠️ ${ok} من ${chips.length} مؤشرات صحيحة.</strong><br>المؤشرات بالإطار الأحمر غير صحيحة — ناقشوها مجدداً.`;
+  }
+  document.getElementById('toResBtn').style.display='inline-flex';
+  document.getElementById('checkBtn').disabled=true;
+}
+
+function goToResult(){
+  const pct=Math.round((score/Qs.length)*100);
+  document.getElementById('resScore').textContent=`${score}/${Qs.length}`;
+  let em,st,msg;
+  if(pct>=85){em='🏆';st='⭐⭐⭐';msg='أداء استثنائي! فريقكم أثبت فهماً عميقاً لمحتوى المحاكاتات الثلاث.';}
+  else if(pct>=70){em='🥇';st='⭐⭐';msg='أداء جيد جداً! مع مراجعة بسيطة للمحتوى ستصلون للمستوى المثالي.';}
+  else{em='📖';st='⭐';msg='يُنصح بمراجعة محتوى المحاكاتات الثلاث (صعوبات التعلم، الإعاقة الفكرية، التوحد) مجدداً.';}
+  document.getElementById('resEmoji').textContent=em;
+  document.getElementById('resStars').textContent=st;
+  document.getElementById('resMsg').textContent=msg;
+  show('screen-result');
+}
+
+function goToSubmit(){
+  document.getElementById('sumScore').textContent=`${score} من ${Qs.length}`;
+  document.getElementById('sumTeam').textContent=team.split('–')[0].trim();
+  show('screen-submit');
+}
+
+function submitResult(){
+  const name=document.getElementById('lName').value.trim();
+  const sid=document.getElementById('lId').value.trim();
+  if(!name||!sid){alert('يرجى إدخال الاسم والرقم الجامعي');return;}
+  const pct=Math.round((score/Qs.length)*100);
+  const url=FORM
+    +'&entry.1044979626='+encodeURIComponent(name)
+    +'&entry.519503709='+encodeURIComponent(sid)
+    +'&entry.1101271885='+encodeURIComponent(simName+' | '+team)
+    +'&entry.1761361484='+encodeURIComponent(score+' من '+Qs.length)
+    +'&entry.2005680265='+encodeURIComponent(pct+'%');
+  const a=document.createElement('a');
+  a.href=url;a.target='_blank';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  show('screen-done');
+}
+</script>
+</body>
+</html>
