@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>الإعاقة السمعية — SPED 100</title>
+<style>
+  :root {
+    --primary: #1A6B3C;
+    --primary-dark: #124d2b;
+    --accent: #F0A500;
+    --bg: #f0f7f3;
+    --card: #ffffff;
+    --border: #c8dfd2;
+    --muted: #6b7a70;
+    --correct: #d4edda;
+    --correct-border: #28a745;
+    --wrong: #f8d7da;
+    --wrong-border: #dc3545;
+    --progress-h: 6px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--bg); color: #1a2a1a; min-height: 100vh; }
+
+  .header { background: linear-gradient(135deg, var(--primary-dark), var(--primary)); color: white; padding: 18px 20px 12px; text-align: center; }
+  .header h1 { font-size: 1.45rem; font-weight: 800; color: white; }
+  .header p  { font-size: .8rem; opacity: .85; margin-top: 3px; color: white; }
+  .progress-bar  { height: var(--progress-h); background: rgba(255,255,255,.3); border-radius: 3px; margin-top: 10px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .5s; }
+  .progress-label { font-size: .72rem; opacity: .8; margin-top: 4px; }
+
+  .nav { display: flex; gap: 6px; overflow-x: auto; padding: 10px 12px; background: white; border-bottom: 1px solid var(--border); scrollbar-width: none; }
+  .nav::-webkit-scrollbar { display: none; }
+  .nav-btn { flex-shrink: 0; padding: 6px 13px; border-radius: 20px; border: 2px solid var(--border); background: white; font-size: .78rem; font-weight: 600; cursor: pointer; transition: all .2s; color: var(--muted); font-family: inherit; }
+  .nav-btn.active { background: var(--primary); border-color: var(--primary); color: white; }
+  .nav-btn.done   { background: #e8f5e9; border-color: var(--correct-border); color: #1a5b36; }
+
+  .main { max-width: 680px; margin: 0 auto; padding: 14px 12px 30px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .card { background: var(--card); border-radius: 14px; padding: 18px; margin-bottom: 14px; box-shadow: 0 2px 8px rgba(0,0,0,.07); border: 1px solid var(--border); }
+  .sec-title { font-size: 1rem; font-weight: 800; color: var(--primary); margin-bottom: 10px; border-bottom: 2px solid var(--accent); padding-bottom: 6px; }
+  p { font-size: .88rem; line-height: 1.75; color: #2c3e30; margin-bottom: 8px; }
+  ul { padding-right: 18px; margin-bottom: 8px; }
+  li { font-size: .87rem; line-height: 1.7; margin-bottom: 4px; }
+  .highlight-box { background: #e8f5ee; border-right: 4px solid var(--primary); border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+  .highlight-box p { margin: 0; font-size: .85rem; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .info-card { background: #f7fdf9; border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .info-card h4 { font-size: .82rem; color: var(--primary); margin-bottom: 6px; font-weight: 700; }
+  .info-card p  { font-size: .8rem; margin: 0; }
+
+  /* Compare table */
+  .cmp-table { width: 100%; border-collapse: collapse; font-size: .8rem; margin-top: 8px; }
+  .cmp-table th { background: var(--primary); color: white; padding: 8px 10px; text-align: center; font-size: .78rem; }
+  .cmp-table td { padding: 7px 10px; border: 1px solid var(--border); text-align: center; vertical-align: top; font-size: .78rem; }
+  .cmp-table tr:nth-child(even) td { background: #f0f7f3; }
+
+  /* Sort */
+  .sort-col-title { font-size: .78rem; font-weight: 700; text-align: center; padding: 5px; color: var(--primary); }
+  .sort-header { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+  .sort-row    { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 6px; }
+  .sort-pool { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; padding: 10px; background: #f8faf9; border-radius: 10px; min-height: 42px; }
+  .sort-chip { padding: 6px 12px; border-radius: 20px; font-size: .78rem; font-weight: 600; background: white; border: 2px solid var(--border); cursor: pointer; transition: all .2s; user-select: none; }
+  .sort-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .sort-col  { min-height: 80px; background: #f0f7f3; border-radius: 10px; padding: 8px; display: flex; flex-direction: column; gap: 5px; border: 2px dashed var(--border); cursor: pointer; transition: border-color .2s; }
+  .sort-col:hover { border-color: var(--primary); }
+  .sort-col .sort-chip.correct { background: var(--correct); border-color: var(--correct-border); color: #1a5b36; cursor: default; }
+  .sort-col .sort-chip.wrong   { background: var(--wrong);   border-color: var(--wrong-border);   color: #8b1a1a; cursor: default; }
+  .sort-score { text-align: center; font-size: .84rem; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+
+  /* Quiz */
+  .quiz-q { font-size: .9rem; font-weight: 700; margin-bottom: 12px; line-height: 1.6; }
+  .quiz-progress { font-size: .75rem; color: var(--muted); margin-bottom: 10px; }
+  .quiz-opt { display: block; width: 100%; text-align: right; padding: 10px 14px; margin-bottom: 8px; border-radius: 10px; border: 2px solid var(--border); background: white; font-size: .85rem; font-family: inherit; cursor: pointer; transition: all .2s; }
+  .quiz-opt:hover { border-color: var(--primary); background: #f0f7f3; }
+  .quiz-opt.correct { background: var(--correct); border-color: var(--correct-border); color: #1a5b36; }
+  .quiz-opt.wrong   { background: var(--wrong);   border-color: var(--wrong-border);   color: #8b1a1a; }
+  .quiz-feedback { font-size: .82rem; padding: 8px 12px; border-radius: 8px; margin-top: 4px; margin-bottom: 8px; display: none; }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.ok  { background: var(--correct); color: #1a5b36; }
+  .quiz-feedback.err { background: var(--wrong);   color: #8b1a1a; }
+  .quiz-result { text-align: center; padding: 20px; display: none; }
+  .quiz-result.show { display: block; }
+  .score-circle { width: 90px; height: 90px; border-radius: 50%; background: linear-gradient(135deg,var(--primary),var(--primary-dark)); color: white; display: flex; flex-direction: column; align-items: center; justify-content: center; margin: 0 auto 12px; font-size: 1.5rem; font-weight: 800; }
+  .score-circle span { font-size: .65rem; font-weight: 400; }
+
+  .submit-panel { display: none; }
+  .submit-panel.show { display: block; }
+  .submit-panel h3 { color: var(--primary); font-size: 1rem; margin-bottom: 8px; }
+  .submit-field { width: 100%; padding: 10px 13px; border-radius: 10px; border: 2px solid var(--border); font-size: .88rem; font-family: inherit; margin-bottom: 10px; direction: rtl; }
+  .submit-field:focus { outline: none; border-color: var(--primary); }
+  .submit-info { font-size: .83rem; color: var(--muted); background: #f0f7f3; border-radius: 8px; padding: 8px 12px; margin-bottom: 12px; }
+
+  .btn { padding: 11px 22px; border-radius: 12px; border: none; font-size: .88rem; font-weight: 700; cursor: pointer; font-family: inherit; transition: all .2s; }
+  .btn-primary { background: var(--primary); color: white; }
+  .btn-primary:hover { background: var(--primary-dark); }
+  .btn-success { background: #28a745; color: white; }
+  .btn-success:hover { background: #1e7e34; }
+  .btn-outline { background: white; border: 2px solid var(--primary); color: var(--primary); }
+  .nav-row { display: flex; gap: 10px; margin-top: 14px; }
+  .nav-row .btn { flex: 1; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>👂 الإعاقة السمعية</h1>
+  <p>محاكاة تفاعلية — SPED 100</p>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:17%"></div></div>
+  <div class="progress-label" id="progressLabel">تقدّمك: 17% (1 من 6 أقسام)</div>
+</div>
+
+<div class="nav">
+  <button class="nav-btn active" onclick="goTo(0)">📖 التعريف</button>
+  <button class="nav-btn"        onclick="goTo(1)">🔢 الأنواع</button>
+  <button class="nav-btn"        onclick="goTo(2)">🧠 الخصائص</button>
+  <button class="nav-btn"        onclick="goTo(3)">🤝 آداب التعامل</button>
+  <button class="nav-btn"        onclick="goTo(4)">🎮 نشاط</button>
+  <button class="nav-btn"        onclick="goTo(5)">✅ الاختبار</button>
+</div>
+
+<div class="main">
+
+  <!-- Section 0: التعريف -->
+  <div class="section active" id="sec0">
+    <div class="card">
+      <div class="sec-title">📖 تعريف الإعاقة السمعية</div>
+      <p>تُعرَّف الإعاقة السمعية بأنها فقدان جزئي أو كلي للقدرة على السمع، وتشمل فئتين أساسيتين:</p>
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>🔇 الصم</h4>
+          <p>الأشخاص الذين لا يستطيعون سماع الأصوات حتى باستخدام المعينات السمعية.</p>
+        </div>
+        <div class="info-card">
+          <h4>🔉 ضعاف السمع</h4>
+          <p>من لديهم قدرة محدودة على السمع ويمكنهم الاستفادة من المعينات السمعية أو قراءة الشفاه.</p>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title">💡 أهمية الإعاقة السمعية</div>
+      <div class="highlight-box">
+        <p>كلما كانت الإصابة شديدة، كلما زادت الصعوبة في التواصل وفهم اللغة. والتطورات في التربية الخاصة والتكنولوجيا السمعية أسهمت في تحسين حياة المصابين بهذه الإعاقة.</p>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-primary" onclick="goTo(1)">التالي: الأنواع ←</button>
+    </div>
+  </div>
+
+  <!-- Section 1: الأنواع -->
+  <div class="section" id="sec1">
+    <div class="card">
+      <div class="sec-title">🔢 فئات الأشخاص ذوي الإعاقة السمعية</div>
+      <div style="overflow-x:auto;">
+        <table class="cmp-table">
+          <tr>
+            <th>الفئة</th>
+            <th>درجة الفقدان</th>
+            <th>اللغة المنطوقة</th>
+            <th>وسيلة التواصل</th>
+          </tr>
+          <tr>
+            <td><strong>الصم</strong></td>
+            <td>شديد إلى شديد جداً</td>
+            <td>لا يكتسبونها بسهولة</td>
+            <td>لغة الإشارة، قراءة الشفاه</td>
+          </tr>
+          <tr>
+            <td><strong>ضعاف السمع</strong></td>
+            <td>بسيط إلى متوسط</td>
+            <td>يمكن اكتسابها بمعينات ودعم</td>
+            <td>اللغة المنطوقة + القراءة الشفوية</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🏫 البرامج التربوية</div>
+      <p>تتنوع البرامج حسب درجة الإعاقة وعمر الطفل ومستوى التواصل واللغة:</p>
+      <div class="info-grid">
+        <div class="info-card">
+          <h4>📅 برامج التدخل المبكر</h4>
+          <p>تبدأ في أبكر مرحلة ممكنة لتطوير اللغة والتواصل.</p>
+        </div>
+        <div class="info-card">
+          <h4>🏠 برامج الإقامة الداخلية</h4>
+          <p>مدارس متخصصة للطلبة الصم توفر بيئة تعليمية شاملة.</p>
+        </div>
+        <div class="info-card">
+          <h4>📚 غرف المصادر</h4>
+          <p>دعم فردي داخل المدارس العادية للطلبة ضعاف السمع.</p>
+        </div>
+        <div class="info-card">
+          <h4>🤝 الدمج الشامل</h4>
+          <p>اندماج الطالب في الفصول العادية مع دعم متخصص.</p>
+        </div>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goTo(0)">→ السابق</button>
+      <button class="btn btn-primary" onclick="goTo(2)">التالي: الخصائص ←</button>
+    </div>
+  </div>
+
+  <!-- Section 2: الخصائص -->
+  <div class="section" id="sec2">
+    <div class="card">
+      <div class="sec-title">🧠 خصائص الصم</div>
+      <div class="info-card" style="margin-bottom:10px;">
+        <h4>🗣️ الجانب اللغوي</h4>
+        <ul>
+          <li>تأخر كبير في اكتساب اللغة والكلام بسبب عدم سماع الأصوات.</li>
+          <li>يعتمدون على لغة الإشارة كلغة أولى.</li>
+        </ul>
+      </div>
+      <div class="info-card" style="margin-bottom:10px;">
+        <h4>📖 الجانب الأكاديمي</h4>
+        <ul>
+          <li>تأخر في التحصيل الدراسي بسبب صعوبات في فهم اللغة المكتوبة.</li>
+          <li>يعتمدون على الصور والوسائل البصرية أكثر من النصوص اللفظية.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h4>👥 الجانب الاجتماعي</h4>
+        <ul>
+          <li>يميل بعضهم إلى الانغلاق أو الانسحاب الاجتماعي.</li>
+          <li>يشعرون بالانتماء إلى ثقافة الصم ويتواصلون بسهولة داخل مجتمعهم.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🧠 خصائص ضعاف السمع</div>
+      <div class="info-card" style="margin-bottom:10px;">
+        <h4>🗣️ الجانب اللغوي</h4>
+        <ul>
+          <li>يمتلكون لغة منطوقة واضحة نسبياً لكن مفرداتهم محدودة.</li>
+          <li>يطورون مهارات الكلام عبر التدريب السمعي المستمر.</li>
+        </ul>
+      </div>
+      <div class="info-card" style="margin-bottom:10px;">
+        <h4>📖 الجانب الأكاديمي</h4>
+        <ul>
+          <li>تحصيلهم قريب من أقرانهم السامعين إذا حصلوا على دعم مناسب.</li>
+          <li>يواجهون صعوبة في فهم الدروس الشفوية السريعة.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h4>👥 الجانب الاجتماعي</h4>
+        <ul>
+          <li>يندمجون اجتماعياً بشكل أفضل من الصم غالباً.</li>
+          <li>قادرون على التفاعل مع السامعين ومجتمع ذوي الإعاقة السمعية.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goTo(1)">→ السابق</button>
+      <button class="btn btn-primary" onclick="goTo(3)">التالي: آداب التعامل ←</button>
+    </div>
+  </div>
+
+  <!-- Section 3: آداب التعامل -->
+  <div class="section" id="sec3">
+    <div class="card">
+      <div class="sec-title">🤝 آداب التعامل مع ذوي الإعاقة السمعية</div>
+      <div class="info-card" style="margin-bottom:10px;">
+        <h4>👁️ أثناء الحديث</h4>
+        <ul>
+          <li>التواصل البصري، ووضوح الفم، واستخدام الإشارات اليدوية.</li>
+          <li>قف في مكان مضاء جيداً حتى يتمكن من قراءة شفتيك.</li>
+          <li>تحدث بوتيرة طبيعية ولا تبالغ في حركة الفم.</li>
+        </ul>
+      </div>
+      <div class="info-card" style="margin-bottom:10px;">
+        <h4>✋ عند جذب الانتباه</h4>
+        <ul>
+          <li>اللمس اللطيف على الكتف أو التلويح باليد بدلاً من النداء.</li>
+          <li>يمكن الاستعانة بشخص آخر في المنطقة لجذب انتباهه.</li>
+        </ul>
+      </div>
+      <div class="info-card" style="margin-bottom:10px;">
+        <h4>🏫 في الصف</h4>
+        <ul>
+          <li>استخدام الوسائل البصرية وتقليل الضوضاء في الفصل.</li>
+          <li>تأكد أن الطالب يجلس في الصف الأمامي ويرى المعلم بوضوح.</li>
+        </ul>
+      </div>
+      <div class="info-card" style="margin-bottom:10px;">
+        <h4>🧑‍🤝‍🧑 مع المترجم</h4>
+        <ul>
+          <li>وجّه الحديث إلى الشخص الأصم مباشرة، وليس إلى المترجم.</li>
+          <li>حافظ على التواصل البصري مع الشخص الأصم.</li>
+        </ul>
+      </div>
+      <div class="info-card">
+        <h4>💚 في المواقف الاجتماعية</h4>
+        <ul>
+          <li>الاحترام والصبر وعدم السخرية أو الشفقة الزائدة.</li>
+          <li>تجنب وضع يدك أمام فمك أو التحدث وأنت تمشي.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goTo(2)">→ السابق</button>
+      <button class="btn btn-primary" onclick="goTo(4)">التالي: نشاط ←</button>
+    </div>
+  </div>
+
+  <!-- Section 4: نشاط -->
+  <div class="section" id="sec4">
+    <div class="card">
+      <div class="sec-title">📋 مراجعة سريعة للفروق</div>
+      <p style="font-size:.84rem;color:#2c3e30;margin-bottom:10px;">قبل النشاط، تذكّر الفروق الأساسية بين الفئتين:</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:0;">
+        <div style="background:#e8f5ee;border-radius:10px;padding:10px 12px;">
+          <div style="font-size:.78rem;font-weight:800;color:var(--primary);margin-bottom:5px;">🔇 الصم</div>
+          <ul style="padding-right:14px;margin:0;">
+            <li style="font-size:.76rem;line-height:1.6;">فقدان سمعي شديد جداً</li>
+            <li style="font-size:.76rem;line-height:1.6;">لغة الإشارة هي لغتهم الأولى</li>
+            <li style="font-size:.76rem;line-height:1.6;">ينتمون إلى ثقافة الصم</li>
+          </ul>
+        </div>
+        <div style="background:#fff8e1;border-radius:10px;padding:10px 12px;">
+          <div style="font-size:.78rem;font-weight:800;color:#b35c00;margin-bottom:5px;">🔉 ضعاف السمع</div>
+          <ul style="padding-right:14px;margin:0;">
+            <li style="font-size:.76rem;line-height:1.6;">يستفيدون من المعينات السمعية</li>
+            <li style="font-size:.76rem;line-height:1.6;">يقرؤون الشفاه ويتحدثون</li>
+            <li style="font-size:.76rem;line-height:1.6;">تحصيلهم قريب من السامعين مع دعم</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sec-title">🎮 نشاط: صنّف الخصائص</div>
+      <div style="background:#eaf5ee; border:2px solid var(--primary); border-radius:10px; padding:10px 14px; margin-bottom:12px; font-size:.83rem; line-height:1.8; color:#1a2a1a;">
+        <strong>📌 طريقة اللعب:</strong><br>
+        1️⃣ اضغط على <strong>بطاقة</strong> من القائمة — ستتحول إلى اللون الأخضر تأكيداً لاختيارها<br>
+        2️⃣ ثم اضغط على <strong>العمود المناسب</strong> (الصم / ضعاف السمع) لوضعها فيه
+      </div>
+      <div class="sort-score" id="sortScore">المصنّفة بشكل صحيح: 0 / 6</div>
+      <div class="sort-pool" id="sortPool">
+        <div class="sort-chip" data-cat="deaf"   onclick="selectChip(this)">لغة الإشارة لغتهم الأولى</div>
+        <div class="sort-chip" data-cat="hard"   onclick="selectChip(this)">يستفيدون من المعينات السمعية</div>
+        <div class="sort-chip" data-cat="deaf"   onclick="selectChip(this)">فقدان سمعي شديد جداً</div>
+        <div class="sort-chip" data-cat="hard"   onclick="selectChip(this)">تحصيلهم قريب من السامعين مع دعم</div>
+        <div class="sort-chip" data-cat="deaf"   onclick="selectChip(this)">ينتمون إلى ثقافة الصم</div>
+        <div class="sort-chip" data-cat="hard"   onclick="selectChip(this)">يقرؤون الشفاه ويتحدثون</div>
+      </div>
+      <div class="sort-header">
+        <div class="sort-col-title">🔇 الصم</div>
+        <div class="sort-col-title">🔉 ضعاف السمع</div>
+      </div>
+      <div class="sort-row">
+        <div class="sort-col" id="col-deaf" onclick="dropChip('deaf')"></div>
+        <div class="sort-col" id="col-hard" onclick="dropChip('hard')"></div>
+      </div>
+    </div><!-- end sort card -->
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goTo(3)">→ السابق</button>
+      <button class="btn btn-primary" onclick="goTo(5)">التالي: الاختبار ←</button>
+    </div>
+  </div>
+
+  <!-- Section 5: الاختبار -->
+  <div class="section" id="sec5">
+    <div class="card" id="quizCard">
+      <div class="sec-title">✅ الاختبار</div>
+      <div class="quiz-progress" id="quizProg">السؤال 1 من 8</div>
+      <div class="quiz-q" id="quizQ"></div>
+      <div id="quizOpts"></div>
+      <div class="quiz-feedback" id="quizFeedback"></div>
+      <button class="btn btn-primary" id="nextBtn" style="display:none;width:100%;border-radius:10px;" onclick="nextQ()">السؤال التالي ←</button>
+    </div>
+    <div class="quiz-result card" id="quizResult">
+      <div class="score-circle" id="scoreCircle"><span>نتيجتك</span></div>
+      <p id="resultMsg" style="text-align:center;font-weight:700;margin-bottom:14px;"></p>
+      <div class="submit-panel" id="submitPanel">
+        <h3>📬 أرسل نتيجتك إلى المقرر</h3>
+        <p>يُسجَّل اطلاعك على المحاكاة ودرجتك في سجل المقرر.<br>يُرجى تعبئة البيانات وإرسالها.</p>
+        <br>
+        <input class="submit-field" id="studentName" type="text" placeholder="اسمك الكامل" />
+        <input class="submit-field" id="studentId"   type="text" placeholder="رقمك الجامعي" />
+        <div class="submit-info" id="submitInfo"></div>
+        <button class="btn btn-success" onclick="submitResult()" style="width:100%;border-radius:10px;">✅ إرسال النتيجة</button>
+        <p style="font-size:.75rem;opacity:.7;margin-top:8px;">إذا لم يفتح النموذج تلقائياً <a id="formLink7" href="#" target="_blank" style="color:#1A6B3C;">اضغط هنا</a></p>
+      </div>
+    </div>
+    <div class="nav-row">
+      <button class="btn btn-outline" onclick="goTo(4)">→ السابق</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// Navigation
+const sections = document.querySelectorAll('.section');
+const navBtns  = document.querySelectorAll('.nav-btn');
+let currentSec = 0;
+const visited  = new Set([0]);
+
+function goTo(i) {
+  sections[currentSec].classList.remove('active');
+  navBtns[currentSec].classList.remove('active');
+  if (currentSec !== i) navBtns[currentSec].classList.add('done');
+  currentSec = i;
+  sections[i].classList.add('active');
+  navBtns[i].classList.remove('done');
+  navBtns[i].classList.add('active');
+  visited.add(i);
+  const pct = Math.round((visited.size / sections.length) * 100);
+  document.getElementById('progressFill').style.width  = pct + '%';
+  document.getElementById('progressLabel').textContent = `تقدّمك: ${pct}% (${visited.size} من ${sections.length} أقسام)`;
+  window.scrollTo(0,0);
+}
+
+// Sorting Game
+let selectedChip = null;
+let sortCorrect  = 0;
+function selectChip(el) {
+  if (document.querySelectorAll('#sortPool .sort-chip').length === 0) return;
+  document.querySelectorAll('.sort-chip').forEach(c => {
+    c.style.border = '2px solid var(--border)';
+    c.style.color  = '';
+  });
+  selectedChip = el;
+  el.style.border = '2px solid var(--primary)';
+  el.style.color  = 'var(--primary)';
+}
+function dropChip(cat) {
+  if (!selectedChip) return;
+  const isCorrect = selectedChip.dataset.cat === cat;
+  const col   = document.getElementById('col-' + cat);
+  const clone = selectedChip.cloneNode(true);
+  clone.classList.add(isCorrect ? 'correct' : 'wrong');
+  clone.onclick = null;
+  clone.style.border = '';
+  clone.style.color  = '';
+  col.appendChild(clone);
+  if (isCorrect) sortCorrect++;
+  selectedChip.remove();
+  selectedChip = null;
+  document.getElementById('sortScore').textContent = `المصنّفة بشكل صحيح: ${sortCorrect} / 6`;
+}
+
+// Quiz
+const questions = [
+  { q:'ما التعريف الصحيح للإعاقة السمعية؟', opts:['فقدان جزئي أو كلي للقدرة على السمع','اضطراب في معالجة اللغة في مركز الكلام','ضعف في الجهاز العصبي يؤثر على السمع والكلام معاً','صعوبة في فهم الأصوات العالية فقط'], ans:0, explain:'الإعاقة السمعية تُعرَّف بأنها فقدان جزئي أو كلي للقدرة على السمع.' },
+  { q:'ما الفرق الرئيسي بين "الصم" و"ضعاف السمع"؟', opts:['الصم لا يستطيعون السمع حتى بالمعينات، وضعاف السمع يستفيدون من المعينات','الصم يسمعون الأصوات العالية فقط بينما ضعاف السمع لا يسمعون أصلاً','الصم أصيبوا بعد اكتساب اللغة وضعاف السمع قبلها','لا فرق بينهما والمصطلحان مترادفان'], ans:0, explain:'الصم فقدانهم شديد لا ينفع معه المعين، بينما ضعاف السمع لديهم فقدان جزئي يمكنهم من الاستفادة من المعينات السمعية.' },
+  { q:'ما وسيلة التواصل الأساسية لدى الصم؟', opts:['لغة الإشارة وقراءة الشفاه','الكتابة واللغة المنطوقة فقط','التواصل البصري بالإيماءات فقط','المعينات السمعية والكلام'], ans:0, explain:'الصم يعتمدون أساساً على لغة الإشارة وقراءة الشفاه للتواصل.' },
+  { q:'كيف يكون التحصيل الأكاديمي لضعاف السمع؟', opts:['قريب من أقرانهم السامعين إذا حصلوا على دعم لغوي مناسب','أقل بكثير من أقرانهم دائماً بسبب الإعاقة','مساوٍ تماماً لأقرانهم السامعين دون حاجة لدعم','لا يمكنهم الالتحاق بالمدارس العادية'], ans:0, explain:'ضعاف السمع يستطيعون تحقيق تحصيل أكاديمي قريب من أقرانهم السامعين إذا حصلوا على الدعم اللغوي والأجهزة السمعية المناسبة.' },
+  { q:'ما الصواب عند جذب انتباه شخص أصم؟', opts:['اللمس اللطيف على الكتف أو التلويح باليد','النداء بصوت مرتفع جداً','الضرب على الطاولة بقوة','انتظاره حتى ينظر إليك تلقائياً'], ans:0, explain:'اللمس اللطيف أو التلويح باليد هو الأسلوب المحترم والفعّال لجذب انتباه شخص أصم.' },
+  { q:'أي من التالي يجب فعله عند التحدث مع شخص أصم أو ضعيف السمع؟', opts:['الوقوف في مكان مضاء جيداً والتحدث بوضوح دون مبالغة في حركة الفم','التحدث مع مرافقه بدلاً منه لتسهيل التواصل','رفع الصوت بشكل كبير ليسمعك','التحدث بشكل سريع لاختصار الوقت'], ans:0, explain:'يجب الوقوف في مكان مضاء لتمكين الشخص من قراءة الشفاه، والتحدث بوتيرة طبيعية واضحة.' },
+  { q:'ما ثقافة الصم المشار إليها في الخصائص الاجتماعية؟', opts:['شعور الصم بالانتماء إلى مجتمعهم الخاص والتواصل بسهولة داخله','رفض الصم للاندماج في المجتمع العام','ثقافة مستقلة لا علاقة لها بالمجتمع الأوسع','ظاهرة سلبية تعيق تأهيل الصم'], ans:0, explain:'ثقافة الصم ظاهرة إيجابية تعبّر عن انتماء الصم إلى مجتمعهم وتواصلهم الفعّال داخله بلغة الإشارة.' },
+  { q:'ما أفضل مكان لجلوس الطالب ذي الإعاقة السمعية في الفصل؟', opts:['الصف الأمامي حيث يرى المعلم والسبورة بوضوح','الصف الخلفي لعدم إزعاج بقية الطلاب','بجانب النافذة للاستفادة من الضوء الطبيعي','أي مكان يختاره الطالب'], ans:0, explain:'الجلوس في الصف الأمامي يمكّن الطالب من قراءة شفاه المعلم ورؤية الوسائل البصرية بوضوح.' },
+];
+
+let userAnswers = [];
+let qIndex     = 0;
+let answered   = false;
+
+function renderQ() {
+  const q = questions[qIndex];
+  document.getElementById('quizProg').textContent = `السؤال ${qIndex+1} من ${questions.length}`;
+  document.getElementById('quizQ').textContent    = q.q;
+  const opts = document.getElementById('quizOpts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const b = document.createElement('button');
+    b.className   = 'quiz-opt';
+    b.textContent = o;
+    b.onclick     = () => selectAnswer(i);
+    opts.appendChild(b);
+  });
+  document.getElementById('quizFeedback').className = 'quiz-feedback';
+  document.getElementById('quizFeedback').textContent = '';
+  document.getElementById('nextBtn').style.display = 'none';
+  answered = false;
+}
+
+function selectAnswer(i) {
+  if (answered) return;
+  answered = true;
+  const q    = questions[qIndex];
+  const opts = document.querySelectorAll('.quiz-opt');
+  userAnswers[qIndex] = i;
+  opts[i].classList.add(i === q.ans ? 'correct' : 'wrong');
+  if (i !== q.ans) opts[q.ans].classList.add('correct');
+  opts.forEach(o => o.disabled = true);
+  const fb = document.getElementById('quizFeedback');
+  fb.textContent = (i === q.ans ? '✅ إجابة صحيحة! ' : '❌ إجابة خاطئة. ') + q.explain;
+  fb.className   = 'quiz-feedback show ' + (i === q.ans ? 'ok' : 'err');
+  document.getElementById('nextBtn').style.display = 'block';
+  document.getElementById('nextBtn').textContent   = qIndex < questions.length-1 ? 'السؤال التالي ←' : 'إنهاء الاختبار ✔';
+}
+
+function nextQ() {
+  qIndex++;
+  if (qIndex < questions.length) { renderQ(); return; }
+  showResult();
+}
+
+function showResult() {
+  document.getElementById('quizCard').style.display = 'none';
+  const res = document.getElementById('quizResult');
+  res.className = 'quiz-result card show';
+  const sc  = userAnswers.filter((a,i) => a === questions[i].ans).length;
+  const pct = Math.round((sc / questions.length) * 100);
+  document.getElementById('scoreCircle').innerHTML = `<span>نتيجتك</span>${sc}/${questions.length}`;
+  const msgs = ['تحتاج إلى مراجعة المحتوى مجدداً 💪','جيد! راجع الأجزاء التي أخطأت فيها 📖','جيد جداً! أداء رائع 🌟','ممتاز! إتقان تام 🏆'];
+  document.getElementById('resultMsg').textContent = msgs[pct<50?0:pct<70?1:pct<90?2:3];
+  document.getElementById('submitPanel').classList.add('show');
+  document.getElementById('submitInfo').textContent = `درجتك: ${sc} من ${questions.length} — النسبة: ${pct}%`;
+}
+
+function submitResult() {
+  const name = document.getElementById('studentName').value.trim();
+  const sid  = document.getElementById('studentId').value.trim();
+  if (!name) { alert('يُرجى إدخال اسمك الكامل'); return; }
+  if (!sid)  { alert('يُرجى إدخال رقمك الجامعي'); return; }
+  const sc      = userAnswers.filter((a,i) => a === questions[i].ans).length;
+  const pct     = Math.round((sc / questions.length) * 100);
+  const simName = 'الإعاقة السمعية';
+  const url = 'https://docs.google.com/forms/d/e/1FAIpQLSc9521N4_q_M1Gdp_U3XX6-zkpdDHQ7CdSQ4CtJp3__1eP9mg/viewform?usp=pp_url'
+    + '&entry.1044979626=' + encodeURIComponent(name)
+    + '&entry.519503709='  + encodeURIComponent(sid)
+    + '&entry.1101271885=' + encodeURIComponent(simName)
+    + '&entry.1761361484=' + encodeURIComponent(sc + ' من ' + questions.length)
+    + '&entry.2005680265=' + encodeURIComponent(pct + '%');
+  document.getElementById('formLink7').href = url;
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank'; a.rel = 'noopener';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+
+renderQ();
+</script>
+</body>
+</html>
