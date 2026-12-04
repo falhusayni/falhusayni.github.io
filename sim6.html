@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>اضطرابات التواصل — SPED 100</title>
+<style>
+  :root {
+    --primary: #6B2FA0;
+    --primary-dark: #4e1f78;
+    --accent: #F0A500;
+    --bg: #f8f5fc;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6c6c8a;
+    --radius: 14px;
+    --shadow: 0 4px 20px rgba(107,47,160,0.10);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); direction: rtl; }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+    padding: 36px 24px 28px;
+    text-align: center;
+  }
+  .header h1 { font-size: 2rem; font-weight: 800; color: white; margin-bottom: 6px; }
+  .header p { font-size: 1rem; color: white; opacity: 0.9; }
+
+  /* NAV */
+  nav {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center;
+    background: var(--primary-dark); padding: 12px 16px;
+  }
+  nav a {
+    color: #e8d5ff; text-decoration: none; font-size: 0.88rem;
+    padding: 6px 14px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.2);
+    transition: background 0.2s;
+  }
+  nav a:hover, nav a.active { background: rgba(255,255,255,0.18); color: white; }
+
+  /* SECTIONS */
+  section { max-width: 860px; margin: 32px auto; padding: 0 16px; display: none; }
+  section.active { display: block; }
+
+  /* CARD */
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    box-shadow: var(--shadow); padding: 28px; margin-bottom: 20px;
+  }
+  .card h2 {
+    font-size: 1.3rem; color: var(--primary); margin-bottom: 14px;
+    padding-bottom: 10px; border-bottom: 2px solid #e8d5ff;
+  }
+  .card h3 { font-size: 1.05rem; color: var(--primary-dark); margin: 14px 0 6px; }
+  .card p { line-height: 1.8; color: #333; margin-bottom: 10px; }
+  .card ul { padding-right: 20px; }
+  .card ul li { line-height: 1.9; color: #333; }
+
+  /* HIGHLIGHT BOX */
+  .highlight {
+    background: linear-gradient(135deg, #f3e8ff, #e8d5ff);
+    border-right: 4px solid var(--primary);
+    border-radius: 10px; padding: 16px 18px; margin: 14px 0;
+  }
+  .highlight p { margin: 0; font-size: 1rem; color: var(--primary-dark); font-weight: 600; }
+
+  /* INFO GRID */
+  .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 14px; }
+  .info-box { border-radius: 10px; padding: 16px; text-align: center; }
+  .info-box .icon { font-size: 2rem; margin-bottom: 8px; }
+  .info-box h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 6px; }
+  .info-box p { font-size: 0.85rem; line-height: 1.6; margin: 0; }
+
+  /* TABLE */
+  table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+  th { background: var(--primary); color: white; padding: 10px 14px; font-size: 0.95rem; }
+  td { padding: 10px 14px; border-bottom: 1px solid #e8d5ff; font-size: 0.9rem; line-height: 1.7; }
+  tr:nth-child(even) td { background: #f8f3ff; }
+
+  /* REVIEW CARD */
+  .review-card {
+    background: linear-gradient(135deg, #f9f3ff, #f0e6ff);
+    border: 2px solid var(--primary); border-radius: var(--radius);
+    padding: 22px; margin-bottom: 24px;
+  }
+  .review-card h3 { color: var(--primary); font-size: 1.1rem; margin-bottom: 14px; text-align: center; }
+  .review-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; }
+  .review-box { border-radius: 10px; padding: 14px; }
+  .review-box h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 6px; }
+  .review-box ul { padding-right: 16px; }
+  .review-box ul li { font-size: 0.82rem; line-height: 1.7; }
+
+  /* SORT GAME */
+  .sort-game { margin-top: 18px; }
+  .chips-area {
+    display: flex; flex-wrap: wrap; gap: 10px;
+    background: #f3e8ff; border-radius: 12px; padding: 16px;
+    min-height: 60px; margin-bottom: 18px;
+    border: 2px dashed #c9a0f0; justify-content: center;
+  }
+  .chip {
+    background: white; border: 2px solid var(--primary);
+    border-radius: 20px; padding: 8px 16px; cursor: pointer;
+    font-size: 0.9rem; color: var(--primary); font-weight: 600;
+    transition: all 0.2s; user-select: none;
+  }
+  .chip:hover { background: #f3e8ff; }
+  .chip.selected { background: var(--primary); color: white; }
+  .chip.placed { background: #d4f4d4; border-color: #4caf50; color: #2e7d32; cursor: default; }
+
+  .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .drop-col {
+    background: white; border: 2px solid #c9a0f0;
+    border-radius: 12px; padding: 14px; min-height: 140px;
+    cursor: pointer; transition: border-color 0.2s;
+  }
+  .drop-col:hover { border-color: var(--primary); background: #faf5ff; }
+  .drop-col h4 {
+    text-align: center; color: var(--primary-dark);
+    font-size: 0.95rem; margin-bottom: 10px;
+    padding-bottom: 8px; border-bottom: 2px solid #e8d5ff;
+  }
+  .dropped-chip {
+    background: #f3e8ff; border: 1px solid #c9a0f0;
+    border-radius: 16px; padding: 6px 12px; margin: 4px auto;
+    font-size: 0.85rem; color: var(--primary-dark); font-weight: 600;
+    display: inline-block; cursor: pointer;
+  }
+  .dropped-chip:hover { background: #ffe0e0; border-color: #f44336; }
+  .game-msg { text-align: center; font-size: 0.95rem; color: var(--muted); margin-top: 10px; }
+  .game-msg.success { color: #2e7d32; font-weight: 700; }
+
+  /* BUTTONS */
+  .btn {
+    background: var(--primary); color: white; border: none;
+    padding: 12px 28px; border-radius: 25px; font-size: 1rem;
+    cursor: pointer; font-weight: 700; transition: background 0.2s;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-outline {
+    background: white; color: var(--primary);
+    border: 2px solid var(--primary);
+    padding: 10px 24px; border-radius: 25px; font-size: 0.95rem;
+    cursor: pointer; font-weight: 600; transition: all 0.2s;
+  }
+  .btn-outline:hover { background: var(--primary); color: white; }
+  .btn-check { background: var(--accent); color: white; border: none; padding: 10px 22px; border-radius: 20px; font-size: 0.9rem; cursor: pointer; font-weight: 700; margin-top: 12px; transition: background 0.2s; }
+  .btn-check:hover { background: #d4900a; }
+
+  /* QUIZ */
+  .quiz-intro { text-align: center; padding: 20px 0; }
+  .quiz-intro h3 { font-size: 1.2rem; color: var(--primary); margin-bottom: 10px; }
+  .input-group { margin-bottom: 14px; }
+  .input-group label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .input-group input {
+    width: 100%; padding: 10px 14px; border: 2px solid #e8d5ff;
+    border-radius: 10px; font-size: 1rem; font-family: inherit;
+    direction: rtl; transition: border-color 0.2s;
+  }
+  .input-group input:focus { outline: none; border-color: var(--primary); }
+
+  .q-block { margin-bottom: 22px; }
+  .q-block p { font-size: 1rem; font-weight: 700; margin-bottom: 10px; color: var(--primary-dark); }
+  .q-block label { display: block; margin-bottom: 8px; font-size: 0.92rem; cursor: pointer; padding: 8px 12px; border-radius: 8px; border: 1px solid #e8d5ff; transition: background 0.15s; }
+  .q-block label:hover { background: #f3e8ff; }
+  .q-block label.correct { background: #e8f5e9; border-color: #4caf50; color: #2e7d32; font-weight: 700; }
+  .q-block label.wrong { background: #ffebee; border-color: #f44336; color: #c62828; }
+
+  /* RESULT */
+  .result-box {
+    text-align: center; padding: 28px; border-radius: var(--radius);
+    margin-top: 20px; display: none;
+  }
+  .result-box.show { display: block; }
+  .result-box .score { font-size: 3rem; font-weight: 900; color: var(--primary); }
+  .result-box .msg { font-size: 1.1rem; margin: 10px 0 20px; color: #444; }
+
+  /* SUBMIT PANEL */
+  .submit-panel { display: none; margin-top: 20px; }
+  .submit-panel.show { display: block; }
+  .submit-panel h3 { color: var(--primary); font-size: 1rem; margin-bottom: 8px; }
+  .submit-field { width: 100%; padding: 10px 13px; border-radius: 10px; border: 2px solid #e8d5ff; font-size: .95rem; font-family: inherit; margin-bottom: 10px; direction: rtl; transition: border-color .2s; }
+  .submit-field:focus { outline: none; border-color: var(--primary); }
+  .btn-success { background: #28a745; color: white; border: none; padding: 12px 28px; border-radius: 25px; font-size: 1rem; cursor: pointer; font-weight: 700; width: 100%; margin-top: 4px; }
+  .btn-success:hover { background: #1e7e34; }
+
+  /* ONE-BY-ONE QUIZ */
+  .q-step { display: none; }
+  .q-step.active { display: block; }
+  .q-counter { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
+  .q-progress { height: 6px; background: #e8d5ff; border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+  .q-progress-bar { height: 100%; background: var(--primary); border-radius: 3px; transition: width 0.4s; }
+  .feedback-box { border-radius: 12px; padding: 16px 18px; margin-top: 16px; display: none; }
+  .feedback-box.correct { background: #e8f5e9; border: 2px solid #4caf50; }
+  .feedback-box.wrong   { background: #ffebee; border: 2px solid #f44336; }
+  .feedback-box .fb-title { font-size: 1.1rem; font-weight: 800; margin-bottom: 6px; }
+  .feedback-box.correct .fb-title { color: #2e7d32; }
+  .feedback-box.wrong   .fb-title { color: #c62828; }
+  .feedback-box .fb-answer { font-size: 0.95rem; color: #444; }
+  .btn-next { margin-top: 14px; display: none; }
+
+  /* NAV BTNS */
+  .nav-btns { display: flex; gap: 12px; justify-content: center; margin-top: 28px; flex-wrap: wrap; }
+
+  /* BADGE */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.78rem; font-weight: 700; margin-right: 4px; }
+
+  @media (max-width: 600px) {
+    .columns { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🗣️ اضطرابات التواصل</h1>
+  <p>محاكاة تفاعلية — SPED 100</p>
+</div>
+
+<nav id="mainNav">
+  <a href="#" onclick="showSection('s1',this)" class="active">📖 التعريف</a>
+  <a href="#" onclick="showSection('s2',this)">🔍 الأنواع والتصنيف</a>
+  <a href="#" onclick="showSection('s3',this)">🩺 العلاج</a>
+  <a href="#" onclick="showSection('s4',this)">💡 حقائق ونصائح</a>
+  <a href="#" onclick="showSection('s5',this)">🎮 نشاط</a>
+  <a href="#" onclick="showSection('s6',this)">📝 الاختبار</a>
+</nav>
+
+<!-- SECTION 1: التعريف -->
+<section id="s1" class="active">
+  <div class="card">
+    <h2>📖 تعريف اضطرابات التواصل</h2>
+    <div class="highlight">
+      <p>اضطرابات التواصل: هي خلل في القدرة على الإرسال أو الاستقبال أو فهم المفاهيم اللفظية وغير اللفظية.</p>
+    </div>
+    <p>تشمل اضطرابات التواصل ثلاثة مجالات رئيسية:</p>
+    <div class="info-grid">
+      <div class="info-box" style="background:#f3e8ff;">
+        <div class="icon">🗣️</div>
+        <h4>اضطرابات الكلام</h4>
+        <p>خلل في إنتاج الأصوات اللغوية وطلاقة الكلام</p>
+      </div>
+      <div class="info-box" style="background:#e8f3ff;">
+        <div class="icon">🧠</div>
+        <h4>اضطرابات اللغة</h4>
+        <p>صعوبة في فهم اللغة أو التعبير بها</p>
+      </div>
+      <div class="info-box" style="background:#e8fff0;">
+        <div class="icon">👂</div>
+        <h4>اضطرابات السمع</h4>
+        <p>تأثير الفقدان السمعي على اكتساب اللغة</p>
+      </div>
+    </div>
+    <h3>خصائص عامة</h3>
+    <ul>
+      <li>تتراوح شدتها بين الخفيف والشديد</li>
+      <li>قد تكون نمائية (منذ الولادة) أو مكتسبة (بعد حادثة أو مرض)</li>
+      <li>لا تعني بالضرورة انخفاض مستوى الذكاء</li>
+      <li>يمكن أن تحدث مع إعاقات أخرى كالتوحد أو الإعاقة الفكرية</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h2>🔗 عناصر التواصل</h2>
+    <p>التواصل عملية تشتمل على عدة عناصر أساسية:</p>
+    <table>
+      <tr><th>العنصر</th><th>الوصف</th></tr>
+      <tr><td><strong>المُرسِل</strong></td><td>الشخص الذي يبدأ الرسالة</td></tr>
+      <tr><td><strong>الرسالة</strong></td><td>المحتوى الذي يُراد توصيله (لفظي أو غير لفظي)</td></tr>
+      <tr><td><strong>القناة</strong></td><td>الوسيلة المستخدمة (كلام، كتابة، إشارة)</td></tr>
+      <tr><td><strong>المُستقبِل</strong></td><td>الشخص الذي يتلقى الرسالة</td></tr>
+      <tr><td><strong>التغذية الراجعة</strong></td><td>استجابة المستقبل للمُرسِل</td></tr>
+    </table>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn" onclick="showSection('s2', document.querySelectorAll('nav a')[1])">التالي: الأنواع والتصنيف ←</button>
+  </div>
+</section>
+
+<!-- SECTION 2: الأنواع -->
+<section id="s2">
+  <div class="card">
+    <h2>🔍 الأنواع والتصنيف</h2>
+    <h3>أنماط اضطرابات التواصل</h3>
+    <p>يمكن تقسيم اضطرابات التواصل إلى عدة أنماط اعتماداً على المسبب أو طبيعة الاضطراب:</p>
+    <div class="info-grid" style="margin-top:14px;">
+      <div class="info-box" style="background:#f3e8ff;">
+        <div class="icon">📢</div>
+        <h4>اضطرابات الصوت</h4>
+        <p>خلل في درجة الصوت أو نوعيته أو مدّه (كالبحة المزمنة)</p>
+      </div>
+      <div class="info-box" style="background:#fff3e0;">
+        <div class="icon">🔄</div>
+        <h4>اضطرابات الطلاقة</h4>
+        <p>التأتأة والتلعثم — انقطاع في تدفق الكلام</p>
+      </div>
+      <div class="info-box" style="background:#e8f5e9;">
+        <div class="icon">🔤</div>
+        <h4>اضطرابات النطق</h4>
+        <p>صعوبة في نطق الأصوات بشكل صحيح (الحذف، الإبدال، التشويه)</p>
+      </div>
+      <div class="info-box" style="background:#e3f2fd;">
+        <div class="icon">💬</div>
+        <h4>اضطرابات اللغة</h4>
+        <p>صعوبة في فهم اللغة أو استخدامها لفظياً أو كتابياً</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>⚖️ الفرق بين اضطرابات الكلام واضطرابات اللغة</h2>
+    <table>
+      <tr>
+        <th>الجانب</th>
+        <th>اضطرابات الكلام</th>
+        <th>اضطرابات اللغة</th>
+      </tr>
+      <tr>
+        <td><strong>التعريف</strong></td>
+        <td>خلل في إنتاج الأصوات</td>
+        <td>خلل في فهم اللغة أو استخدامها</td>
+      </tr>
+      <tr>
+        <td><strong>المثال</strong></td>
+        <td>التأتأة، صعوبة نطق حرف الراء</td>
+        <td>محدودية المفردات، صعوبة تكوين الجمل</td>
+      </tr>
+      <tr>
+        <td><strong>ما يؤثر عليه</strong></td>
+        <td>طريقة النطق</td>
+        <td>المحتوى والمعنى</td>
+      </tr>
+      <tr>
+        <td><strong>المتخصص</strong></td>
+        <td>أخصائي النطق والتواصل</td>
+        <td>أخصائي اللغة والتواصل</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <h2>🗣️ التأتأة (اضطراب الطلاقة)</h2>
+    <div class="highlight">
+      <p>التأتأة: اضطراب في طلاقة الكلام يتميز بتكرار الأصوات أو المقاطع أو توقف مفاجئ أثناء الكلام.</p>
+    </div>
+    <ul>
+      <li>قد تصيب الأذكياء والموهوبين أيضاً — لا علاقة لها بالذكاء</li>
+      <li>تزداد مع الضغط العاطفي والإرهاق</li>
+      <li>تتحسن مع العلاج النطقي والتدريب</li>
+      <li>حوالي 1% من الناس يعانون منها</li>
+    </ul>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-outline" onclick="showSection('s1', document.querySelectorAll('nav a')[0])">→ السابق</button>
+    <button class="btn" onclick="showSection('s3', document.querySelectorAll('nav a')[2])">التالي: العلاج ←</button>
+  </div>
+</section>
+
+<!-- SECTION 3: العلاج -->
+<section id="s3">
+  <div class="card">
+    <h2>🩺 علاج اضطرابات التواصل</h2>
+    <p>العلاج يختلف حسب نوع الاضطراب وسببه، لكن يشمل:</p>
+
+    <h3>🗣️ العلاج النطقي واللغوي</h3>
+    <ul>
+      <li>جلسات فردية أو جماعية مع الأخصائي</li>
+      <li>تمارين على الأصوات (مثل التدريب على نطق حرف الراء)</li>
+      <li>أنشطة لغوية لتحفيز المفردات وتكوين الجمل</li>
+    </ul>
+
+    <h3>🤝 العلاج السلوكي والاجتماعي</h3>
+    <ul>
+      <li>استخدام لعب تفاعلي أو قصص لتعزيز المشاركة في الحوار</li>
+      <li>تدريب على مهارات التواصل الاجتماعي (التحية، انتظار الدور، فهم الإشارات)</li>
+    </ul>
+
+    <h3>🎙️ العلاج الصوتي</h3>
+    <ul>
+      <li>تقنيات لتحسين جودة الصوت مثل تمارين التنفس</li>
+      <li>تعليم كيفية استخدام الصوت بطريقة صحيحة لتجنب البحة</li>
+    </ul>
+
+    <h3>📱 الأجهزة والوسائل المساندة</h3>
+    <p>في الحالات الشديدة، يمكن استخدام وسائل تواصل بديلة مثل:</p>
+    <div class="info-grid" style="margin-top:10px;">
+      <div class="info-box" style="background:#f3e8ff;">
+        <div class="icon">🃏</div>
+        <h4>الصور والبطاقات</h4>
+        <p>بطاقات PECS للتواصل البصري</p>
+      </div>
+      <div class="info-box" style="background:#e8f3ff;">
+        <div class="icon">📱</div>
+        <h4>تطبيقات ذكية</h4>
+        <p>تطبيقات التواصل على الأجهزة اللوحية</p>
+      </div>
+      <div class="info-box" style="background:#e8fff0;">
+        <div class="icon">🤟</div>
+        <h4>لغة الإشارة</h4>
+        <p>وسيلة تواصل بصرية فعّالة</p>
+      </div>
+    </div>
+
+    <h3>👨‍👩‍👧 إشراك الأسرة والمدرسة</h3>
+    <ul>
+      <li>تدريب الأهل على الأنشطة اللغوية في البيت</li>
+      <li>إرشاد المعلمين لدعم الطفل داخل الصف</li>
+    </ul>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-outline" onclick="showSection('s2', document.querySelectorAll('nav a')[1])">→ السابق</button>
+    <button class="btn" onclick="showSection('s4', document.querySelectorAll('nav a')[3])">التالي: حقائق ونصائح ←</button>
+  </div>
+</section>
+
+<!-- SECTION 4: حقائق ونصائح -->
+<section id="s4">
+  <div class="card">
+    <h2>💡 حقائق ومعتقدات خاطئة</h2>
+    <div class="info-grid">
+      <div class="info-box" style="background:#fce4ec; border:2px solid #e57373;">
+        <div class="icon">❌</div>
+        <h4 style="color:#c62828;">خطأ شائع</h4>
+        <p>كل طفل توحدي يعاني من اضطراب لغوي</p>
+      </div>
+      <div class="info-box" style="background:#e8f5e9; border:2px solid #66bb6a;">
+        <div class="icon">✅</div>
+        <h4 style="color:#2e7d32;">الصحيح</h4>
+        <p>ليس كل طفل توحدي يعاني من اضطراب لغوي</p>
+      </div>
+      <div class="info-box" style="background:#fce4ec; border:2px solid #e57373;">
+        <div class="icon">❌</div>
+        <h4 style="color:#c62828;">خطأ شائع</h4>
+        <p>التأتأة تعني ضعف الذكاء</p>
+      </div>
+      <div class="info-box" style="background:#e8f5e9; border:2px solid #66bb6a;">
+        <div class="icon">✅</div>
+        <h4 style="color:#2e7d32;">الصحيح</h4>
+        <p>التأتأة قد تصيب الأذكياء والموهوبين أيضاً</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>📌 نصائح للتذكير</h2>
+    <div class="highlight">
+      <p>يمكن التواصل بدون لغة: بإشارات، تعابير الوجه، سلوكيات!</p>
+    </div>
+    <ul>
+      <li>يمكن التحدث مع النفس بدون لغة</li>
+      <li>يمكن استخدام لغة مكتوبة أو إشارات للتواصل بدون كلام</li>
+      <li>الأشخاص ذوو اضطرابات التواصل قد يظهرون كأنهم "يفهمون أقل"، لكن قدراتهم العقلية قد تكون طبيعية تماماً</li>
+      <li>المشكلة فقط في التعبير أو الاستقبال اللغوي — والدعم والتدريب مهم جداً</li>
+    </ul>
+
+    <h3>🤲 كيف تتعامل مع شخص لديه اضطراب تواصل؟</h3>
+    <ul>
+      <li>اصبر أثناء حديثه ولا تكمّل كلامه نيابةً عنه</li>
+      <li>حافظ على التواصل البصري وأظهر الاهتمام</li>
+      <li>تحدث ببطء ووضوح</li>
+      <li>لا تتظاهر بالفهم إذا لم تفهم — اطلب منه التوضيح بلطف</li>
+      <li>تقبّل وسائل التواصل البديلة (الإشارة، الكتابة، التطبيقات)</li>
+    </ul>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-outline" onclick="showSection('s3', document.querySelectorAll('nav a')[2])">→ السابق</button>
+    <button class="btn" onclick="showSection('s5', document.querySelectorAll('nav a')[4])">التالي: النشاط ←</button>
+  </div>
+</section>
+
+<!-- SECTION 5: نشاط -->
+<section id="s5">
+  <!-- مراجعة سريعة -->
+  <div class="review-card">
+    <h3>📋 مراجعة سريعة قبل النشاط</h3>
+    <div class="review-boxes">
+      <div class="review-box" style="background:#e8d5ff;">
+        <h4 style="color:#4e1f78;">🗣️ اضطرابات الكلام</h4>
+        <ul>
+          <li>خلل في إنتاج الأصوات</li>
+          <li>التأتأة والتلعثم</li>
+          <li>صعوبة نطق الأصوات</li>
+          <li>اضطرابات الصوت (البحة)</li>
+        </ul>
+      </div>
+      <div class="review-box" style="background:#d4f4d4;">
+        <h4 style="color:#1a5c2a;">💬 اضطرابات اللغة</h4>
+        <ul>
+          <li>خلل في فهم اللغة</li>
+          <li>محدودية المفردات</li>
+          <li>صعوبة تكوين الجمل</li>
+          <li>صعوبة في التعبير الكتابي</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🎮 نشاط التصنيف</h2>
+    <p style="margin-bottom:12px;">صنِّف كل بطاقة تحت النوع الصحيح: اضطرابات الكلام أم اضطرابات اللغة؟</p>
+    <p style="color: var(--muted); font-size:0.9rem; margin-bottom:16px;">اضغط على البطاقة لتحديدها، ثم اضغط على العمود لوضعها فيه. اضغط على البطاقة داخل العمود لإرجاعها.</p>
+
+    <div class="sort-game">
+      <div class="chips-area" id="chipsArea">
+        <div class="chip" onclick="selectChip(this)" data-answer="كلام">التأتأة</div>
+        <div class="chip" onclick="selectChip(this)" data-answer="لغة">محدودية المفردات</div>
+        <div class="chip" onclick="selectChip(this)" data-answer="كلام">صعوبة نطق حرف الراء</div>
+        <div class="chip" onclick="selectChip(this)" data-answer="لغة">صعوبة فهم الأوامر</div>
+        <div class="chip" onclick="selectChip(this)" data-answer="كلام">البحة المزمنة في الصوت</div>
+        <div class="chip" onclick="selectChip(this)" data-answer="لغة">صعوبة تكوين الجمل</div>
+      </div>
+
+      <div class="columns">
+        <div class="drop-col" id="col_كلام" onclick="dropChip('كلام')">
+          <h4>🗣️ اضطرابات الكلام</h4>
+          <div id="placed_كلام"></div>
+        </div>
+        <div class="drop-col" id="col_لغة" onclick="dropChip('لغة')">
+          <h4>💬 اضطرابات اللغة</h4>
+          <div id="placed_لغة"></div>
+        </div>
+      </div>
+
+      <div style="text-align:center; margin-top:14px;">
+        <button class="btn-check" onclick="checkGame()">تحقق من الإجابات ✓</button>
+        <button class="btn-check" onclick="resetGame()" style="background:#6c757d; margin-right:8px;">إعادة ↺</button>
+      </div>
+      <div class="game-msg" id="gameMsg"></div>
+    </div>
+  </div>
+
+  <div class="nav-btns">
+    <button class="btn-outline" onclick="showSection('s4', document.querySelectorAll('nav a')[3])">→ السابق</button>
+    <button class="btn" onclick="showSection('s6', document.querySelectorAll('nav a')[5])">التالي: الاختبار ←</button>
+  </div>
+</section>
+
+<!-- SECTION 6: الاختبار -->
+<section id="s6">
+  <div class="card">
+    <div class="quiz-intro">
+      <h3>📝 اختبار المعرفة</h3>
+      <p style="color:var(--muted); margin-bottom:20px;">أجب عن الأسئلة التالية لاختبار ما تعلمته</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="q-progress"><div class="q-progress-bar" id="progressBar" style="width:0%"></div></div>
+    <div class="q-counter" id="qCounter">السؤال 1 من 8</div>
+
+    <div id="quizBody">
+
+      <!-- Q1 -->
+      <div class="q-step active" id="step1">
+        <div class="q-block">
+          <p>١. ما تعريف اضطرابات التواصل؟</p>
+          <label onclick="answerQ(1,'a',this)"><input type="radio" name="q1" value="a"> انخفاض مستوى الذكاء عند الشخص</label>
+          <label onclick="answerQ(1,'b',this)"><input type="radio" name="q1" value="b"> خلل في القدرة على الإرسال أو الاستقبال أو فهم المفاهيم اللفظية وغير اللفظية</label>
+          <label onclick="answerQ(1,'c',this)"><input type="radio" name="q1" value="c"> إعاقة جسدية تمنع الحركة</label>
+          <label onclick="answerQ(1,'d',this)"><input type="radio" name="q1" value="d"> اضطراب يصيب الأطفال فقط دون البالغين</label>
+        </div>
+        <div class="feedback-box" id="fb1"></div>
+        <div class="btn-next" id="next1"><button class="btn" onclick="goNext(2)">التالي ←</button></div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="q-step" id="step2">
+        <div class="q-block">
+          <p>٢. ما الفرق الرئيسي بين اضطرابات الكلام واضطرابات اللغة؟</p>
+          <label onclick="answerQ(2,'a',this)"><input type="radio" name="q2" value="a"> اضطرابات الكلام تؤثر على فهم اللغة، بينما اضطرابات اللغة تؤثر على إنتاج الأصوات</label>
+          <label onclick="answerQ(2,'b',this)"><input type="radio" name="q2" value="b"> اضطرابات الكلام تؤثر على إنتاج الأصوات، بينما اضطرابات اللغة تؤثر على الفهم والتعبير</label>
+          <label onclick="answerQ(2,'c',this)"><input type="radio" name="q2" value="c"> لا يوجد فرق بينهما</label>
+          <label onclick="answerQ(2,'d',this)"><input type="radio" name="q2" value="d"> اضطرابات الكلام أشد خطورة دائماً</label>
+        </div>
+        <div class="feedback-box" id="fb2"></div>
+        <div class="btn-next" id="next2"><button class="btn" onclick="goNext(3)">التالي ←</button></div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="q-step" id="step3">
+        <div class="q-block">
+          <p>٣. التأتأة هي نوع من:</p>
+          <label onclick="answerQ(3,'a',this)"><input type="radio" name="q3" value="a"> اضطرابات اللغة</label>
+          <label onclick="answerQ(3,'b',this)"><input type="radio" name="q3" value="b"> اضطرابات الذاكرة</label>
+          <label onclick="answerQ(3,'c',this)"><input type="radio" name="q3" value="c"> اضطرابات الطلاقة (الكلام)</label>
+          <label onclick="answerQ(3,'d',this)"><input type="radio" name="q3" value="d"> اضطرابات السمع</label>
+        </div>
+        <div class="feedback-box" id="fb3"></div>
+        <div class="btn-next" id="next3"><button class="btn" onclick="goNext(4)">التالي ←</button></div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="q-step" id="step4">
+        <div class="q-block">
+          <p>٤. أي من التالي صحيح بشأن التأتأة؟</p>
+          <label onclick="answerQ(4,'a',this)"><input type="radio" name="q4" value="a"> تدل على انخفاض الذكاء</label>
+          <label onclick="answerQ(4,'b',this)"><input type="radio" name="q4" value="b"> لا علاج لها إطلاقاً</label>
+          <label onclick="answerQ(4,'c',this)"><input type="radio" name="q4" value="c"> قد تصيب الأذكياء والموهوبين وتتحسن بالعلاج</label>
+          <label onclick="answerQ(4,'d',this)"><input type="radio" name="q4" value="d"> تصيب الأطفال فقط ولا تستمر للبلوغ</label>
+        </div>
+        <div class="feedback-box" id="fb4"></div>
+        <div class="btn-next" id="next4"><button class="btn" onclick="goNext(5)">التالي ←</button></div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="q-step" id="step5">
+        <div class="q-block">
+          <p>٥. أي من التالي مثال على اضطراب اللغة؟</p>
+          <label onclick="answerQ(5,'a',this)"><input type="radio" name="q5" value="a"> البحة المزمنة في الصوت</label>
+          <label onclick="answerQ(5,'b',this)"><input type="radio" name="q5" value="b"> صعوبة نطق حرف الراء</label>
+          <label onclick="answerQ(5,'c',this)"><input type="radio" name="q5" value="c"> محدودية المفردات وصعوبة تكوين الجمل</label>
+          <label onclick="answerQ(5,'d',this)"><input type="radio" name="q5" value="d"> التأتأة عند الحديث</label>
+        </div>
+        <div class="feedback-box" id="fb5"></div>
+        <div class="btn-next" id="next5"><button class="btn" onclick="goNext(6)">التالي ←</button></div>
+      </div>
+
+      <!-- Q6 -->
+      <div class="q-step" id="step6">
+        <div class="q-block">
+          <p>٦. ما الوسيلة المناسبة للتواصل البديل في الحالات الشديدة؟</p>
+          <label onclick="answerQ(6,'a',this)"><input type="radio" name="q6" value="a"> الصراخ بصوت أعلى</label>
+          <label onclick="answerQ(6,'b',this)"><input type="radio" name="q6" value="b"> بطاقات الصور أو تطبيقات الأجهزة الذكية أو لغة الإشارة</label>
+          <label onclick="answerQ(6,'c',this)"><input type="radio" name="q6" value="c"> تجاهل الشخص حتى يتعلم التحدث</label>
+          <label onclick="answerQ(6,'d',this)"><input type="radio" name="q6" value="d"> إحالته لطبيب الأعصاب فقط</label>
+        </div>
+        <div class="feedback-box" id="fb6"></div>
+        <div class="btn-next" id="next6"><button class="btn" onclick="goNext(7)">التالي ←</button></div>
+      </div>
+
+      <!-- Q7 -->
+      <div class="q-step" id="step7">
+        <div class="q-block">
+          <p>٧. ما السلوك الصحيح عند التحدث مع شخص لديه اضطراب تواصل؟</p>
+          <label onclick="answerQ(7,'a',this)"><input type="radio" name="q7" value="a"> إكمال جمله نيابةً عنه لتوفير الوقت</label>
+          <label onclick="answerQ(7,'b',this)"><input type="radio" name="q7" value="b"> الصبر والاستماع دون إكمال كلامه</label>
+          <label onclick="answerQ(7,'c',this)"><input type="radio" name="q7" value="c"> التظاهر بالفهم حتى لو لم تفهم</label>
+          <label onclick="answerQ(7,'d',this)"><input type="radio" name="q7" value="d"> تجنب التواصل البصري معه</label>
+        </div>
+        <div class="feedback-box" id="fb7"></div>
+        <div class="btn-next" id="next7"><button class="btn" onclick="goNext(8)">التالي ←</button></div>
+      </div>
+
+      <!-- Q8 -->
+      <div class="q-step" id="step8">
+        <div class="q-block">
+          <p>٨. ما أهمية إشراك الأسرة والمدرسة في علاج اضطرابات التواصل؟</p>
+          <label onclick="answerQ(8,'a',this)"><input type="radio" name="q8" value="a"> ليس لها أهمية، العلاج يتم فقط في العيادة</label>
+          <label onclick="answerQ(8,'b',this)"><input type="radio" name="q8" value="b"> يساعد على تعزيز المهارات اللغوية في البيئة الطبيعية للطفل</label>
+          <label onclick="answerQ(8,'c',this)"><input type="radio" name="q8" value="c"> يكفي تدريب المعلمين فقط دون الأهل</label>
+          <label onclick="answerQ(8,'d',this)"><input type="radio" name="q8" value="d"> يؤخر تقدم الطفل لأنه يتعلم بطرق مختلفة</label>
+        </div>
+        <div class="feedback-box" id="fb8"></div>
+        <div class="btn-next" id="next8"><button class="btn" onclick="submitQuiz()">إرسال النتيجة 🚀</button></div>
+      </div>
+
+    </div>
+
+    <!-- Result appears here after Q8 -->
+    <div class="result-box" id="resultBox">
+      <div class="score" id="scoreDisplay"></div>
+      <div class="msg" id="scoreMsg"></div>
+    </div>
+
+    <!-- Submit panel: name + ID + send -->
+    <div class="submit-panel" id="submitPanel">
+      <h3>📬 أرسل نتيجتك إلى المقرر</h3>
+      <p style="color:var(--muted); font-size:.88rem; margin-bottom:14px;">يُسجَّل اطلاعك على المحاكاة ودرجتك في سجل المقرر.<br>يُرجى تعبئة البيانات وإرسالها.</p>
+      <input class="submit-field" id="studentName" type="text" placeholder="اسمك الكامل" />
+      <input class="submit-field" id="studentId"   type="text" placeholder="رقمك الجامعي" />
+      <button class="btn-success" onclick="submitResult()">✅ إرسال النتيجة</button>
+      <p style="font-size:.75rem; color:var(--muted); margin-top:10px; text-align:center;">
+        إذا لم يفتح النموذج تلقائياً <a id="formLink6" href="#" target="_blank" style="color:var(--primary);">اضغط هنا</a>
+      </p>
+    </div>
+  </div>
+</section>
+
+<script>
+// ===== NAVIGATION =====
+function showSection(id, link) {
+  document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  if (link) link.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ===== SORT GAME =====
+let selectedChip = null;
+
+function selectChip(chip) {
+  if (chip.classList.contains('placed')) return;
+  if (selectedChip) selectedChip.classList.remove('selected');
+  if (selectedChip === chip) { selectedChip = null; return; }
+  selectedChip = chip;
+  chip.classList.add('selected');
+  document.getElementById('gameMsg').textContent = 'الآن اضغط على العمود المناسب';
+  document.getElementById('gameMsg').className = 'game-msg';
+}
+
+function dropChip(col) {
+  if (!selectedChip) {
+    document.getElementById('gameMsg').textContent = 'اختر بطاقة أولاً!';
+    return;
+  }
+  const text = selectedChip.textContent;
+  const ans = selectedChip.dataset.answer;
+  selectedChip.style.display = 'none';
+  selectedChip.classList.remove('selected');
+  selectedChip = null;
+
+  const placed = document.getElementById('placed_' + col);
+  const span = document.createElement('span');
+  span.className = 'dropped-chip';
+  span.textContent = text;
+  span.dataset.answer = ans;
+  span.dataset.col = col;
+  span.onclick = function() { returnChip(this, text, ans); };
+  placed.appendChild(span);
+  document.getElementById('gameMsg').textContent = '';
+}
+
+function returnChip(span, text, ans) {
+  const area = document.getElementById('chipsArea');
+  const original = [...area.querySelectorAll('.chip')].find(c => c.textContent === text && c.style.display === 'none');
+  if (original) { original.style.display = ''; }
+  span.remove();
+}
+
+function checkGame() {
+  const placedAll = document.querySelectorAll('.dropped-chip');
+  if (placedAll.length < 6) {
+    document.getElementById('gameMsg').textContent = 'ضع كل البطاقات في الأعمدة أولاً!';
+    return;
+  }
+  let correct = 0;
+  placedAll.forEach(span => {
+    if (span.dataset.answer === span.dataset.col) {
+      span.style.background = '#e8f5e9';
+      span.style.borderColor = '#4caf50';
+      span.style.color = '#2e7d32';
+      correct++;
+    } else {
+      span.style.background = '#ffebee';
+      span.style.borderColor = '#f44336';
+      span.style.color = '#c62828';
+    }
+  });
+  const msg = document.getElementById('gameMsg');
+  msg.textContent = correct === 6 ? '🎉 ممتاز! كل الإجابات صحيحة!' : `أصبت ${correct} من 6 — جرب مرة أخرى!`;
+  msg.className = correct === 6 ? 'game-msg success' : 'game-msg';
+}
+
+function resetGame() {
+  const area = document.getElementById('chipsArea');
+  area.querySelectorAll('.chip').forEach(c => {
+    c.style.display = '';
+    c.classList.remove('selected', 'placed');
+  });
+  ['كلام','لغة'].forEach(col => {
+    document.getElementById('placed_' + col).innerHTML = '';
+  });
+  selectedChip = null;
+  document.getElementById('gameMsg').textContent = '';
+}
+
+// ===== QUIZ (one-by-one with instant feedback) =====
+const answers = { q1:'b', q2:'b', q3:'c', q4:'c', q5:'c', q6:'b', q7:'b', q8:'b' };
+const correctText = {
+  q1: 'خلل في القدرة على الإرسال أو الاستقبال أو فهم المفاهيم اللفظية وغير اللفظية',
+  q2: 'اضطرابات الكلام تؤثر على إنتاج الأصوات، بينما اضطرابات اللغة تؤثر على الفهم والتعبير',
+  q3: 'اضطرابات الطلاقة (الكلام)',
+  q4: 'قد تصيب الأذكياء والموهوبين وتتحسن بالعلاج',
+  q5: 'محدودية المفردات وصعوبة تكوين الجمل',
+  q6: 'بطاقات الصور أو تطبيقات الأجهزة الذكية أو لغة الإشارة',
+  q7: 'الصبر والاستماع دون إكمال كلامه',
+  q8: 'يساعد على تعزيز المهارات اللغوية في البيئة الطبيعية للطفل'
+};
+let score = 0;
+let answered = {};
+
+function answerQ(num, choice, lbl) {
+  const qKey = 'q' + num;
+  if (answered[qKey]) return; // already answered
+  answered[qKey] = choice;
+
+  const correct = answers[qKey];
+  const isCorrect = choice === correct;
+  if (isCorrect) score++;
+
+  // Disable all options for this question
+  document.querySelectorAll(`input[name="${qKey}"]`).forEach(inp => inp.disabled = true);
+
+  // Highlight chosen and correct
+  document.querySelectorAll(`#step${num} .q-block label`).forEach(el => {
+    const val = el.querySelector('input').value;
+    if (val === correct) el.classList.add('correct');
+    else if (val === choice) el.classList.add('wrong');
+  });
+
+  // Show feedback
+  const fb = document.getElementById('fb' + num);
+  fb.style.display = 'block';
+  if (isCorrect) {
+    fb.className = 'feedback-box correct';
+    fb.innerHTML = `<div class="fb-title">✅ إجابة صحيحة!</div><div class="fb-answer">أحسنت — هذا هو الجواب الصحيح.</div>`;
+  } else {
+    fb.className = 'feedback-box wrong';
+    fb.innerHTML = `<div class="fb-title">❌ إجابة خاطئة</div><div class="fb-answer">الجواب الصحيح: <strong>${correctText[qKey]}</strong></div>`;
+  }
+
+  // Show next button
+  document.getElementById('next' + num).style.display = 'block';
+
+  // Update progress
+  const done = Object.keys(answered).length;
+  document.getElementById('progressBar').style.width = (done / 8 * 100) + '%';
+  document.getElementById('qCounter').textContent = `السؤال ${done} من 8`;
+}
+
+function goNext(num) {
+  document.querySelectorAll('.q-step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step' + num).classList.add('active');
+  document.getElementById('qCounter').textContent = `السؤال ${num} من 8`;
+  window.scrollTo({ top: document.getElementById('s6').offsetTop - 80, behavior: 'smooth' });
+}
+
+function submitQuiz() {
+  // Called after Q8 is answered — show result then submit panel
+  const total = 8;
+  const pct = Math.round(score / total * 100);
+  const emoji = pct >= 80 ? '🌟' : pct >= 60 ? '👍' : '💪';
+  const msgTxt = pct >= 80 ? 'ممتاز! أداء رائع' : pct >= 60 ? 'جيد! يمكنك التحسن أكثر' : 'راجع المحتوى وحاول مجدداً';
+
+  const rb = document.getElementById('resultBox');
+  rb.classList.add('show');
+  rb.style.background = 'linear-gradient(135deg,#f3e8ff,#e8d5ff)';
+  rb.style.borderRadius = '14px';
+  rb.style.padding = '28px';
+  document.getElementById('scoreDisplay').textContent = emoji + ' ' + score + ' / ' + total;
+  document.getElementById('scoreMsg').textContent = msgTxt + ' (' + pct + '%)';
+
+  document.getElementById('submitPanel').classList.add('show');
+  window.scrollTo({ top: document.getElementById('resultBox').offsetTop - 80, behavior: 'smooth' });
+}
+
+function submitResult() {
+  const name = document.getElementById('studentName').value.trim();
+  const sid  = document.getElementById('studentId').value.trim();
+  if (!name || !sid) { alert('الرجاء إدخال الاسم ورقم الطالب/الطالبة'); return; }
+
+  const total = 8;
+  const pct = Math.round(score / total * 100);
+  const simName = 'اضطرابات التواصل';
+
+  const url = 'https://docs.google.com/forms/d/e/1FAIpQLSc9521N4_q_M1Gdp_U3XX6-zkpdDHQ7CdSQ4CtJp3__1eP9mg/viewform?usp=pp_url'
+    + '&entry.1044979626=' + encodeURIComponent(name)
+    + '&entry.519503709='  + encodeURIComponent(sid)
+    + '&entry.1101271885=' + encodeURIComponent(simName)
+    + '&entry.1761361484=' + encodeURIComponent(score + ' من ' + total)
+    + '&entry.2005680265=' + encodeURIComponent(pct + '%');
+
+  document.getElementById('formLink6').href = url;
+
+  const a = document.createElement('a');
+  a.href = url; a.target = '_blank';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+}
+</script>
+</body>
+</html>
